@@ -14,7 +14,7 @@
 > - **Vozes com licença:** todo o Banco de Áudio foi regerado com o Azure; as frases das histórias são faladas de uma vez, com os tempos do karaokê estimados (erro medido de cerca de 80 ms).
 
 > **Novidades da v1.4.0** (monetização e escolas)
-> - **Versão completa:** Mundos 1 e 2 grátis; do 3 ao 8, compra pela Google Play (compra única ou assinatura anual com 7 dias grátis), sempre depois do desafio para adultos. No iOS, tudo aberto até existir a compra pela App Store. Ajustes em `config.js`; guia da Play Console em [ANDROID.md](ANDROID.md), seção 8.
+> - **Versão completa:** Mundos 1 e 2 grátis; do 3 ao 8, compra pela Google Play (compra única; a assinatura anual fica reservada para escolas), sempre depois do desafio para adultos. No iOS, tudo aberto até existir a compra pela App Store. Ajustes em `config.js`; guia da Play Console em [ANDROID.md](ANDROID.md), seção 8.
 > - **Medidor de fluência leitora:** Área dos Pais → 📈 Fluência. Teste de 1 minuto mediado pelo adulto, com palavras corretas por minuto (PCPM), precisão, histórico e gravação opcional.
 > - **Turma da escola e painel do professor:** código de turma no jogo (Área dos Pais → 🏫 Escola) e `professor.html` para o professor acompanhar cada aluno. A licença da escola libera a versão completa. Guia em [docs/NUVEM.md](docs/NUVEM.md).
 > - **Estatísticas anônimas** de uso, só com autorização do adulto, e consultas de funil e retenção em `supabase/consultas.sql`.
