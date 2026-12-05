@@ -57,7 +57,7 @@ SEGURO E SEM DISTRAÇÕES
 | Pergunta | Resposta |
 |---|---|
 | O app contém anúncios? | Não |
-| Acesso ao app | Toda a funcionalidade disponível sem acesso especial |
+| Acesso ao app | **Parte da funcionalidade é restrita**: informe as instruções da seção "Instruções de acesso para a revisão" abaixo |
 | Público-alvo | 5 anos ou menos; 6 a 8 anos |
 | O app pode atrair crianças sem querer? | (não se aplica: o público é infantil) |
 | Programa para Famílias | Sim, aceitar a política |
@@ -81,5 +81,19 @@ Resultado esperado: **Livre**.
 ## Notas da versão (até 500)
 
 ```
+1.4.11: ícone novo da Lili e botões da fase numa linha só em celulares menores.
+```
+
+Versão anterior:
+
+```
 1.4: Mundos 1 e 2 grátis e versão completa (compra única ou assinatura anual com 7 dias grátis). Novo medidor de fluência leitora para os pais. Turma da escola: com o código do professor, o progresso aparece no painel do professor. Continua sem anúncios.
 ```
+
+## Instruções de acesso para a revisão (Play Console → Conteúdo do app → Acesso ao app)
+
+Marque "Toda ou parte da funcionalidade está restrita" → "Adicionar instruções". Nome: **Versão completa e Área dos Pais**. Usuário: deixe em branco. Senha: **o código de acesso** (enviado ao dono do projeto; não fica no repositório). Texto (em inglês, para o revisor):
+
+> No account or login is needed. Worlds 1 and 2 are free. Worlds 3 to 8 require the full version.
+> To unlock everything without a purchase: open the app, tap "Toque para começar!", create a child profile (any name), tap a locked world (or Menu ☰ → Pais), tap "Sou adulto" and answer the simple adult question (a math question shown on screen, e.g. "How many minutes are in 2 h 20 min?" → 140). On the "Versão completa" screen, type the access code in the "Tenho um código de acesso" field and tap "Aplicar". All worlds open on that device.
+> The Parents' Area (Menu ☰ → Pais) is behind the same adult question and needs no code.

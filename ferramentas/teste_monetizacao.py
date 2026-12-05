@@ -81,10 +81,10 @@ with sync_playwright() as p:
     aviso = pg.query_selector('.modal >> text=Chame um adulto') is not None
     pg.screenshot(path=os.path.join(CAPT, 'v14_aviso_crianca.png'))
     pg.click('text=Sou adulto'); responder_portao(pg)
-    tela_ok = pg.query_selector('.paywall >> text=Abrir a Google Play') is not None and pg.query_selector('.paywall >> text=Tenho um código de turma') is not None
+    tela_ok = pg.query_selector('.paywall >> text=Abrir a Google Play') is not None and pg.query_selector('.paywall >> text=Tenho um código de turma') is None   # sem nuvem, o cartão da escola some (o código não funcionaria)
     pg.screenshot(path=os.path.join(CAPT, 'v14_paywall_web.png'), full_page=True)
     livre = pg.evaluate("(() => { const i = LB.D.fases.findIndex(f => f.id === '2.1'); return !Premium.faseBloqueada(i) && Premium.faseBloqueada(i + 12); })()")
-    ok('Paywall no navegador', '⭐' in aba3 and aviso and tela_ok and livre, f'aba "{aba3}", aviso infantil={aviso}, tela do adulto={tela_ok}, Mundo 2 livre e Mundo 3 bloqueado={livre}')
+    ok('Paywall no navegador', bool(aba3) and aviso and tela_ok and livre, f'aba "{aba3}", aviso infantil={aviso}, tela do adulto={tela_ok}, Mundo 2 livre e Mundo 3 bloqueado={livre}')
 
     # 2) Medidor de fluência (Área dos Pais → 📈 Fluência)
     pg.evaluate("Cenas.painelPais('fluencia')"); pg.wait_for_timeout(300)

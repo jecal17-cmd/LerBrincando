@@ -26,8 +26,10 @@ window.LB_CONFIG = {
   // Contato para escolas e redes (aparece na tela da versão completa)
   contatoEscolas: '',
 
-  // ---- Chave fixa de TESTE: digitada na tela "Versão completa", libera os mundos pagos neste aparelho sem compra.
-  // Fica salva no aparelho (não precisa desinstalar o app para testar de novo). SÓ PARA TESTES:
-  // o fluxo do App Android esvazia este campo quando há chave de upload (build da Play). Deixe '' para desligar.
-  chaveTeste: 'LB-TESTE-7K4Q-92XM'
+  // ---- Código de acesso (revisão da Google Play e testes): digitado na tela "Versão completa", libera os mundos pagos
+  // neste aparelho sem compra. Só o resumo SHA-256 de "lerbrincando:" + código fica aqui, então ler este arquivo não
+  // revela o código. Para trocar: python ferramentas/codigo_acesso.py NOVO-CODIGO. Deixe '' para desligar.
+  codigoAcessoHash: '283a6d9421b138d395d71c1aaa5815719897a8f479f8eb58bc9793817bb3a4ee',
+  // Chave de teste em texto (só para testes locais; o fluxo do App Android a esvazia no build da Play). Deixe ''.
+  chaveTeste: ''
 };

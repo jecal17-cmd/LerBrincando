@@ -7,7 +7,7 @@ Atualizado em 27/11/2026.
 - **Sons das letras (1.4.9):** `ferramentas/sons_sinteticos.py` gera `audio/fonema_<letra>.mp3` com origem `sintetico`, escolhidos por escuta: S F X = ruído filtrado; M N L V = gravação humana do Wikimedia (CC BY-SA 3.0, crédito em `manifest.atribuicoes`, aparece na Área dos Pais) convertida para voz feminina com o vocoder WORLD; Z J = consoante da Francisca congelada com WORLD e vibração recolocada; P B T D C G = família de sílabas (PA-PE-PI-PO-PU, CA-CE-CI-CO-CU, GA-GE-GI-GO-GU). Fontes em `ferramentas/fontes_sons/`. `gerar_audios.py` (inclusive `--regerar` e banco de versão antiga) não sobrescreve itens `sintetico`; depois de um `--refazer`, rode de novo `python ferramentas/sons_sinteticos.py` (precisa de `pip install pyworld soundfile pyloudnorm`).
 - **Sem OpenMoji (1.4.10):** `fig()` em `game.js` usa só figura própria → emoji do aparelho; pasta `imagens/`, CDN e Twemoji removidos. Figuras das histórias/frases em `figuras/cenas/` (`CENAS` e `APELIDO` em `figuras.js`); `fig(e, cls, true)` nas cenas. Campo `om` → `cod`; `codigoOpenMoji` → `codigoEmoji`. `testar.js` reprova palavra sem figura e avisa os emojis de cena que faltam (0: as 37 figuras de cena foram aplicadas em 27/11/2026; o fundo da cena da história também usa `fig()`). Prompts das figuras de cena em `docs/PROMPTS_CENAS.md`.
 - **Divulgação (dez/2026):** campanha de famílias testadoras no Instagram de 07/12/2026 a 03/01/2027 em `marca/instagram/dez-2026/` (calendário, legendas, Reels e peças); prompts dos visuais da Play em `loja/prompts-visuais-play.md`. O calendário completo dos dois apps e o modelo que gera as peças ficam no feira-viva, em `docs/marketing/instagram/dez-2026/`.
-- **Versão atual:** 1.4.10.
+- **Versão atual:** 1.4.11 (ícone novo sem moldura, imagem de destaque e capturas novas, código de acesso para a revisão da Play, barra da fase numa linha só em celulares de 360 px, cartão da escola escondido sem a nuvem).
   - **v1.4.0** integrada ao `main` em 20/11/2026 (PR #11). **v1.4.1** no PR #12 (ramo `silabas-e-vozes`), aguardando integração; compilações Android e iOS aprovadas.
   - **v1.4.1 (som):** palavra silabada (`ferramentas/silabado.py`, `ferramentas/pronuncia_palavras.json`, tipo de áudio `silabado` + recortes `silpal_<palavra>_<n>`; `S.sp`/`S.sb` no motor); Junta-Junta toca a palavra silabada; consoantes contínuas recortadas de fala natural (`ferramentas/consoantes.py`); frases das histórias faladas inteiras no Azure com tempos estimados. Revisão das pronúncias em `docs/pronuncia_silabada.md`.
   - **v1.4.0 (monetização):**
@@ -36,11 +36,11 @@ Atualizado em 27/11/2026.
 - **Ícone:** a arte está em `icones/arte-icone.png`. Para gerar todos os tamanhos:
 
   ```bash
-  python ferramentas/gerar_icones_arte.py icones/arte-icone.png android/app/src/main/res --cor '#7FD6F5' --web icones/icone-192.png icones/icone-512.png --loja loja/icone-512.png
+  python ferramentas/gerar_icones_arte.py icones/arte-icone.png android/app/src/main/res --sem-moldura --cor '#7FD6F5' --web icones/icone-192.png icones/icone-512.png --loja loja/icone-512.png
   ```
 
-  A arte traz a própria moldura sobre um fundo escuro; o script apaga esse fundo e encaixa a coruja inteira em cada formato, sem cortes (no ícone adaptativo, dentro do círculo seguro de 66 dp).
-  O antigo `gerar_icones_android.js` agora só gera a imagem de destaque da loja.
+  Desde a v1.4.11 a arte é **sem moldura** (céu até as bordas, coruja no miolo; prompt em `docs/arte/prompt-icone.md`): no ícone adaptativo ela é o fundo inteiro e o celular aplica a máscara; nos outros formatos entra só o miolo (70%). A imagem de destaque da loja sai de `python ferramentas/gerar_destaque_loja.py .` e as capturas de `node ferramentas/capturas_loja.js` (precisa de `npm i --no-save playwright`).
+- **Código de acesso (revisão da Play e testes):** na tela "Versão completa", o campo "Tenho um código de acesso" libera os Mundos 3 a 8 no aparelho. O `config.js` guarda só o resumo SHA-256 (`codigoAcessoHash`); o código fica com o dono do projeto. Para trocar: `python ferramentas/codigo_acesso.py NOVO-CODIGO`.
 - **APK:** aba **Actions → App Android → Run workflow** (não roda sozinho a cada push). O guia da Play Store está no `ANDROID.md`.
 - **Pendências:**
   - Criar o projeto Supabase e preencher `config.js` (sem isso, turma e estatísticas ficam desligadas).
