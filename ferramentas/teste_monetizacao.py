@@ -144,7 +144,7 @@ with sync_playwright() as p:
     comprou = pg.evaluate("Premium.ativo() && Premium.origem() === 'compra'")
     pg.evaluate("LB.Store.dados.premium = { compra: null }"); pg.evaluate("Premium.verificar(false)"); pg.wait_for_timeout(300)
     restaurou = pg.evaluate("Premium.compraAtiva()")
-    ok('Compra na Google Play (simulada)', 'R$ 39,90' in precos and '7 dias grátis' in precos and comprou and restaurou, f'compra liberou={comprou}, restauração={restaurou}')
+    ok('Compra na Google Play (simulada)', 'R$ 39,90' in precos and 'Assinatura' not in precos and comprou and restaurou, f'só compra única={"Assinatura" not in precos}, compra liberou={comprou}, restauração={restaurou}')
     pg.close(); b.close()
 
 srv.shutdown()

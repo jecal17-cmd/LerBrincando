@@ -16,11 +16,13 @@ window.LB_CONFIG = {
   paywall: { android: true, web: true, ios: false },
   // Produtos cadastrados na Play Console (Monetizar → Produtos). Os IDs precisam ser exatamente estes.
   produtos: [
-    { id: 'completo_vitalicio', tipo: 'inapp', nome: 'Compra única', detalhe: 'Pague uma vez e use para sempre, até 4 crianças.' },
-    { id: 'completo_anual', tipo: 'subs', nome: 'Assinatura anual', detalhe: 'Com 7 dias grátis para experimentar. Cancele quando quiser na Google Play.' }
+    { id: 'completo_vitalicio', tipo: 'inapp', nome: 'Compra única', detalhe: 'Pague uma vez e use para sempre, até 4 crianças.' }
+    // Assinatura anual: reservada para escolas e professores (uso por vários anos). Fica desligada até existirem
+    // parcerias com escolas. Para religar, volte esta linha e ative o plano "anual" de completo_anual na Play Console.
+    // { id: 'completo_anual', tipo: 'subs', nome: 'Assinatura anual', detalhe: 'Com 7 dias grátis para experimentar. Cancele quando quiser na Google Play.' }
   ],
   // Preço mostrado quando a loja não responde (na Play, o preço oficial vem da própria loja)
-  precoReferencia: { completo_vitalicio: 'R$ 39,90', completo_anual: 'R$ 89,90 por ano' },
+  precoReferencia: { completo_vitalicio: 'R$ 39,90' },
   // Página do app na Google Play (para quem joga no navegador)
   linkPlay: 'https://play.google.com/store/apps/details?id=com.lerbrincando.app',
   // Contato para escolas e redes (aparece na tela da versão completa)
