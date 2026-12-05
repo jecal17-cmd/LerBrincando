@@ -1,5 +1,7 @@
 # Ler Brincando · peças de Instagram
 
+> **Peças atuais (dez/2026): `dez-2026/`.** Campanha de famílias testadoras de 07/12/2026 a 03/01/2027, já com "Mundos 1 e 2 grátis", sem "sem compras" e com a Lili dourada. Calendário, legendas e roteiros dos Reels em `dez-2026/LEIAME.md`; prompts dos visuais da Play em `loja/prompts-visuais-play.md`. As peças antigas abaixo continuam valendo só como referência.
+
 > **Desatualizado (dez/2026), não postar como está:** as peças `01-conheca` e `03-feito-para-a-crianca` e a legenda 01 dizem "sem compras" e "sem fins lucrativos", mas desde a v1.4.0 o app tem versão completa paga. As peças também usam a Lili antiga (antes da v1.3.2). Refazer em `lb.html` (repositório `feira-viva`) trocando "Sem compras" por "Mundos 1 e 2 grátis" e usando a Lili dourada.
 
 Esta pasta, **só em português**: o app ensina a ler em português e o público são famílias e escolas brasileiras. A identidade visual é a do próprio app (céu azul, areia, a corujinha Lili e a fonte Andika), diferente da feira do Quitanda. A Lili em vetor está em `lili.svg`.
