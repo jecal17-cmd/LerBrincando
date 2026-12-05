@@ -44,4 +44,4 @@ O manual completo, com o plano pedagógico, as fases, o Banco de Áudio, os test
 
 ## Marca e divulgação
 
-Guia de identidade visual (Markdown e PDF) e plano de marketing em `marca/`. Peças de Instagram no repositório `feira-viva`, em `docs/marketing/instagram/ler-brincando/` e `bentevi-apps/`.
+Guia de identidade visual (Markdown e PDF) e plano de marketing em `marca/`. Peças de Instagram em `marca/instagram/` (guia em `marca/instagram/LEIAME.md`); o carrossel da marca Bentevi fica no repositório `feira-viva`, em `docs/marketing/instagram/bentevi-apps/`.

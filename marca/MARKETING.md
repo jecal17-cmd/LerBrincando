@@ -1,6 +1,6 @@
 # Ler Brincando · plano de marketing
 
-Um app Bentevi. Identidade visual: `IDENTIDADE-VISUAL.md` (nesta pasta). Textos da loja: `../loja/ficha-play.md`. Peças de Instagram: repositório `feira-viva`, `docs/marketing/instagram/ler-brincando/` (feed, stories e destaque) e `bentevi-apps/` (carrossel "Nossos apps", destaque `d-lerbrincando`).
+Um app Bentevi. Identidade visual: `IDENTIDADE-VISUAL.md` (nesta pasta). Textos da loja: `../loja/ficha-play.md`. Peças de Instagram: `instagram/` (feed, stories e destaque, nesta pasta) e, no repositório `feira-viva`, `docs/marketing/instagram/bentevi-apps/` (carrossel "Nossos apps", destaque `d-lerbrincando`).
 
 ## 1. Posicionamento
 
@@ -34,7 +34,7 @@ Um app Bentevi. Identidade visual: `IDENTIDADE-VISUAL.md` (nesta pasta). Textos 
 
 | Canal | Ação |
 |---|---|
-| Instagram @benteviapps | Kit `ler-brincando/` + quiz da Lili nos stories toda semana |
+| Instagram @benteviapps | Kit `marca/instagram/` + quiz da Lili nos stories toda semana |
 | Grupos de mães e pais, escolas | Post "Como o Ler Brincando ensina" + link; versão impressa para a agenda escolar |
 | Professores | Página da licença escolar e certificado por mundo (A4) para imprimir |
 | Play Store (Programa para Famílias) | Ficha pronta em `loja/ficha-play.md`, capturas de celular e tablet |

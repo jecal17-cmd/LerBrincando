@@ -6,7 +6,10 @@ A arte pode vir com a própria moldura (o quadrado arredondado desenhado) sobre 
 escuro etc.). O script apaga esse fundo de fora da moldura e encaixa a arte INTEIRA em cada formato:
 nenhum pedaço da moldura, das letras ou das frutas que saem dela fica de fora.
 
-Uso:  python gerar_icones_arte.py ARTE.png PASTA_RES [--cor #RRGGBB] [--web SAIDA_192.png ...] [--loja SAIDA_512.png ...] [--ios SAIDA_1024.png]
+Arte SEM moldura (céu até as bordas, coruja no miolo): use --sem-moldura. Nada é apagado nem recortado;
+o celular aplica a própria máscara sobre a imagem inteira (prompt em docs/arte/prompt-icone.md).
+
+Uso:  python gerar_icones_arte.py ARTE.png PASTA_RES [--sem-moldura] [--cor #RRGGBB] [--web SAIDA_192.png ...] [--loja SAIDA_512.png ...] [--ios SAIDA_1024.png]
   ARTE.png   arte quadrada (de preferência 1024 x 1024 ou maior)
   PASTA_RES  android/app/src/main/res do projeto Capacitor (use "-" para só gerar --web e --loja)
   --cor      cor de fundo do ícone adaptativo, da loja e da tela de abertura (sem ela, usa a cor da borda da moldura)
@@ -81,13 +84,66 @@ def cheio(rgba, tam, lado_dp=LADO_FRENTE):
     """Ícone em que a arte enche a máscara: arte grande sobre a versão desfocada dela mesma."""
     t = fundo_arte(rgba, tam); t.alpha_composite(encaixe(rgba, tam, tam * lado_dp / 108)); return t
 
+def mascarado(arte, tam, forma):
+    """Arte inteira (sem moldura) num tam x tam, com máscara de círculo, quadrado arredondado ou quadrado cheio."""
+    a = arte.convert('RGBA').resize((tam, tam), Image.LANCZOS)
+    if forma == 'cheio': return a
+    g = Image.new('L', (tam * 4, tam * 4), 0); d = ImageDraw.Draw(g)
+    if forma == 'circulo': d.ellipse((0, 0, tam * 4 - 1, tam * 4 - 1), fill=255)
+    else: d.rounded_rectangle((0, 0, tam * 4 - 1, tam * 4 - 1), radius=int(tam * 4 * .22), fill=255)
+    a.putalpha(g.resize((tam, tam), Image.LANCZOS)); return a
+
+def borda_media(arte):
+    w = arte.width; f = w // 20; m = Image.new('L', arte.size, 255); ImageDraw.Draw(m).rectangle((f, f, w - f, w - f), fill=0)
+    return tuple(int(v) for v in ImageStat.Stat(arte.convert('RGB'), m).mean)
+
+def sem_moldura(arte, res, cor, saidas):
+    cor = cor or borda_media(arte); hexa = '#%02X%02X%02X' % cor
+    if res != '-':
+        for d, k in DENS.items():
+            pasta = os.path.join(res, 'mipmap-' + d); os.makedirs(pasta, exist_ok=True)
+            t = int(108 * k)   # adaptativo: a arte inteira é o fundo; a frente fica vazia
+            mascarado(arte, t, 'cheio').convert('RGB').save(os.path.join(pasta, 'ic_launcher_background.png'))
+            Image.new('RGBA', (t, t), (0, 0, 0, 0)).save(os.path.join(pasta, 'ic_launcher_foreground.png'))
+            t = int(48 * k)
+            mascarado(arte, t, 'arredondado').save(os.path.join(pasta, 'ic_launcher.png'))
+            mascarado(arte, t, 'circulo').save(os.path.join(pasta, 'ic_launcher_round.png'))
+        os.makedirs(os.path.join(res, 'values'), exist_ok=True)
+        with open(os.path.join(res, 'values', 'ic_launcher_background.xml'), 'w', encoding='utf-8') as f:
+            f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">%s</color>\n</resources>\n' % hexa)
+        pasta = os.path.join(res, 'mipmap-anydpi-v26'); os.makedirs(pasta, exist_ok=True)
+        for nome in ('ic_launcher.xml', 'ic_launcher_round.xml'):
+            with open(os.path.join(pasta, nome), 'w', encoding='utf-8') as f:
+                f.write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+                        '    <background android:drawable="@mipmap/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n')
+        for pasta in sorted(os.listdir(res)):
+            arq = os.path.join(res, pasta, 'splash.png')
+            if not (pasta.startswith('drawable') and os.path.exists(arq)): continue
+            sw, sh = Image.open(arq).size; t = int(min(sw, sh) * .62)
+            tela = Image.new('RGBA', (sw, sh), cor + (255,)); tela.alpha_composite(mascarado(arte, t, 'arredondado'), ((sw - t) // 2, (sh - t) // 2))
+            tela.convert('RGB').save(arq)
+    for modo, x in saidas:
+        os.makedirs(os.path.dirname(x) or '.', exist_ok=True)
+        n = 1024 if modo == '--ios' else (512 if '512' in os.path.basename(x) else 192)
+        # loja, iOS e web: quadrado cheio; a loja, o iOS e o Android (ícone "maskable") arredondam sozinhos
+        mascarado(arte, n, 'cheio').convert('RGB').save(x)
+    print('ícones gerados (sem moldura); cor de fundo', hexa)
+
 def main():
     args = sys.argv[1:]; cor = None
+    semm = '--sem-moldura' in args
+    if semm: args.remove('--sem-moldura')
     if '--cor' in args:
         i = args.index('--cor'); hx = args[i + 1].lstrip('#'); cor = tuple(int(hx[j:j + 2], 16) for j in (0, 2, 4)); del args[i:i + 2]
     arte = Image.open(args[0]).convert('RGB'); res = args[1]
     w, h = arte.size; s = min(w, h); arte = arte.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s))
     if s < 1024: arte = arte.resize((1024, 1024), Image.LANCZOS)
+    if semm:
+        saidas, modo = [], None
+        for x in args[2:]:
+            if x in ('--web', '--loja', '--ios'): modo = x
+            else: saidas.append((modo, x))
+        return sem_moldura(arte, res, cor, saidas)
     tile = recorte(arte); r = raio_max(tile)
     cor = cor or cor_moldura(tile); hexa = '#%02X%02X%02X' % cor
     # Lado da arte para caber num círculo de raio R (em px): lado * r <= R
