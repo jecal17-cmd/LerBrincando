@@ -23,6 +23,8 @@ const APARELHOS = { celular: { viewport: { width: 360, height: 640 }, deviceScal
     await pg.evaluate(() => {
       const L = window.LB; const D = L.D; const av = ['🦊', '🐼', '🐸'];
       ['Ana', 'Theo', 'Lia'].forEach((x, i) => { const p = L.Motor.novoPerfil(x, av[i]); p.avaliacao = { pulada: true, mundoInicial: 1, blocos: [] }; L.Store.dados.perfis.push(p); });
+      L.Store.dados.perfis.forEach((q) => { q.guiaMapa = true; });   // sem a janela "Conheça o mapa"
+      if (window.LB_CONFIG && window.LB_CONFIG.paywall) window.LB_CONFIG.paywall.web = false;   // capturas mostram a versão completa
       const p = L.Store.dados.perfis[0]; p.moedas = 140; p.xp = 620;
       for (let d = 0; d < 14; d++) { const dt = new Date(Date.now() - d * 864e5); const k = new Date(L.Motor.agora() - d * 864e5).toISOString().slice(0, 10); if (d % 4 !== 3) p.tempo[k] = (8 + ((d * 7) % 13)) * 60; }
       D.fases.filter((f) => f.mundo <= 2 || (f.mundo === 3 && Number(f.id.split('.')[1]) <= 5)).forEach((f) => { p.fases[f.id] = { estrelas: 3, dominada: true, melhor: 1, vezes: 1 }; });

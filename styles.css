@@ -567,3 +567,6 @@ select { max-width: 100%; text-overflow: ellipsis; }
 .painel input[type=file] { max-width: 100%; }
 .painel .btn { max-width: 100%; }
 .cab-painel .btn.mini { flex: 0 0 auto; }
+
+/* Celulares de 360 px (os mais comuns no Android): os 5 botões da fase cabem numa linha, ainda com 52 px de alvo */
+@media (max-width: 400px) { .barra-jogo .btn.redondo { width: 52px; height: 52px; min-width: 52px; min-height: 52px; font-size: 1.3rem; } }

@@ -1,7 +1,7 @@
 /* Ler Brincando — data.js (GERADO por ferramentas/construir_dados.js — edite a fonte e rode o script)
    Banco de palavras, fases, histórias, elogios, falas e regras. Formato JSON para o gerar_audios.py ler. */
 window.DADOS = {
- "versao": "1.4.10",
+ "versao": "1.4.11",
  "mundos": [
   {
    "id": 1,
@@ -3591,5 +3591,5 @@ window.DADOS = {
   "H": 77,
   "X_VARIOS": 77
  },
- "geradoEm": "2026-11-28T01:48:57.982Z"
+ "geradoEm": "2026-12-05T13:52:17.788Z"
 };

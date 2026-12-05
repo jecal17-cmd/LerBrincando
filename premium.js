@@ -21,9 +21,19 @@
     produtosLoja: null,
     get estado() { return Store.dados.premium || (Store.dados.premium = { compra: null }); },
     cobraAqui() { const pw = C.paywall || {}; return pw[plataforma()] !== false && (C.mundosGratis || 0) < D.mundos.length; },
-    /** Chave fixa de teste (config.js → chaveTeste): libera a versão completa sem compra, só se estiver configurada */
-    testeAtivo() { return !!(C.chaveTeste && this.estado.teste === C.chaveTeste); },
-    ativarTeste(codigo) { const k = String(codigo || '').trim().toUpperCase(); if (!C.chaveTeste || k !== C.chaveTeste.toUpperCase()) return false; this.estado.teste = C.chaveTeste; Store.salvar(); return true; },
+    /** Código de acesso (config.js → codigoAcessoHash, só o resumo SHA-256) ou chave de teste em texto (chaveTeste):
+        liberam a versão completa sem compra neste aparelho. Usado pela revisão da Google Play e em testes. */
+    aceitaCodigo() { return !!(C.codigoAcessoHash || C.chaveTeste); },
+    testeAtivo() { const t = this.estado.teste; return !!t && ((C.chaveTeste && t === C.chaveTeste) || (C.codigoAcessoHash && t === 'h:' + C.codigoAcessoHash)); },
+    async ativarTeste(codigo) {
+      const k = String(codigo || '').trim().toUpperCase(); if (!k) return false;
+      if (C.chaveTeste && k === C.chaveTeste.toUpperCase()) { this.estado.teste = C.chaveTeste; Store.salvar(); return true; }
+      if (!C.codigoAcessoHash || !(window.crypto && crypto.subtle)) return false;
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lerbrincando:' + k));
+      const hex = Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+      if (hex !== C.codigoAcessoHash) return false;
+      this.estado.teste = 'h:' + hex; Store.salvar(); return true;
+    },
     desativarTeste() { delete this.estado.teste; Store.salvar(); },
     compraAtiva() { const c = this.estado.compra; return !!(c && c.produto); },
     escolaAtiva() { const ate = window.Turma && window.Turma.licencaAte; return !!(ate && ate >= hojeISO()); },
@@ -96,8 +106,8 @@
         if (this.ativo()) {
           const o = this.origem();
           corpo.append(el('div', { class: 'cartao-resumo bom' }, el('span', { class: 'fig' }, '✅'), el('div', null, el('b', null, 'Versão completa liberada'),
-            el('p', null, o === 'compra' ? 'Obrigado pela compra! Todos os mundos estão abertos.' : o === 'teste' ? 'Chave de teste ativa neste aparelho: todos os mundos estão abertos.' : o === 'escola' ? `Licença da escola${window.Turma && window.Turma.dados && window.Turma.dados.nome ? ' (turma ' + window.Turma.dados.nome + ')' : ''} válida até ${new Date(window.Turma.licencaAte + 'T12:00').toLocaleDateString('pt-BR')}.` : 'Nesta plataforma todos os mundos estão abertos.'))));
-          if (o === 'teste') corpo.append(el('button', { class: 'btn mini', type: 'button', onclick: () => { this.desativarTeste(); toast('Chave de teste desativada.'); desenhar(); } }, '🧪 Desativar chave de teste'));
+            el('p', null, o === 'compra' ? 'Obrigado pela compra! Todos os mundos estão abertos.' : o === 'teste' ? 'Código de acesso ativo neste aparelho: todos os mundos estão abertos.' : o === 'escola' ? `Licença da escola${window.Turma && window.Turma.dados && window.Turma.dados.nome ? ' (turma ' + window.Turma.dados.nome + ')' : ''} válida até ${new Date(window.Turma.licencaAte + 'T12:00').toLocaleDateString('pt-BR')}.` : 'Nesta plataforma todos os mundos estão abertos.'))));
+          if (o === 'teste') corpo.append(el('button', { class: 'btn mini', type: 'button', onclick: () => { this.desativarTeste(); toast('Código de acesso desativado.'); desenhar(); } }, '🔓 Desativar código de acesso'));
           return;
         }
         corpo.append(el('p', null, `A versão grátis traz os Mundos 1 e 2 (sons, rimas e vogais). A versão completa abre mais ${pagos.length} mundos, das primeiras sílabas à leitura de histórias:`),
@@ -128,12 +138,12 @@
           el('span', null, 'Com a licença da escola, o código de turma libera a versão completa e o professor acompanha cada aluno.'),
           el('button', { class: 'btn', type: 'button', onclick: () => window.Cenas.painelPais('escola') }, '🔑 Tenho um código de turma'),
           C.contatoEscolas ? el('small', null, 'Licenças para escolas: ', C.contatoEscolas) : null);
-        corpo.append(escola);
-        if (C.chaveTeste) {
-          const cod = el('input', { type: 'text', placeholder: 'Chave de teste', 'aria-label': 'chave de teste', autocapitalize: 'characters', autocomplete: 'off' });
-          const ok = el('button', { class: 'btn mini', type: 'button' }, '🧪 Aplicar');
-          ok.onclick = () => { if (this.ativarTeste(cod.value)) { toast('🧪 Chave de teste aplicada: versão completa liberada.'); desenhar(); } else toast('Chave de teste incorreta.'); };
-          corpo.append(el('div', { class: 'cartao-sugestao' }, el('b', null, '🧪 Chave de teste'), el('label', { class: 'linha' }, cod, ok)));
+        if (window.Nuvem && window.Nuvem.ativa) corpo.append(escola);   // sem a nuvem configurada, o código de turma não funciona
+        if (this.aceitaCodigo()) {
+          const cod = el('input', { type: 'text', placeholder: 'Ex.: LILI-AB12-CD34', 'aria-label': 'código de acesso', autocapitalize: 'characters', autocomplete: 'off' });
+          const ok = el('button', { class: 'btn mini', type: 'button' }, '🔓 Aplicar');
+          ok.onclick = async () => { if (await this.ativarTeste(cod.value)) { toast('🔓 Código aceito: versão completa liberada.'); desenhar(); } else toast('Código incorreto.'); };
+          corpo.append(el('div', { class: 'cartao-sugestao' }, el('b', null, '🔓 Tenho um código de acesso'), el('label', { class: 'linha' }, cod, ok)));
         }
       };
       tela(corpo); await desenhar();

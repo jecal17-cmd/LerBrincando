@@ -56,7 +56,7 @@ Rode o fluxo **App Android** de novo: o artefato passa a trazer também `ler-bri
    Use a faixa "Teste fechado" e convide familiares e professores.
 5. Preencha **Conteúdo do app** (respostas sugeridas em `loja/ficha-play.md`):
    - Política de privacidade: publique `docs/privacidade.html` (por exemplo, no GitHub Pages) e informe o endereço;
-   - Anúncios: **não**; Acesso ao app: **todo o conteúdo disponível sem login** (a versão completa é compra, não login; para os revisores, informe que os Mundos 1 e 2 são grátis e que a compra de teste funciona com uma conta de teste de licença);
+   - Anúncios: **não**; Acesso ao app: **parte restrita** (versão completa): siga `loja/ficha-play.md`, seção "Instruções de acesso para a revisão", com o código de acesso;
    - Público-alvo: **5 anos ou menos** e **6 a 8 anos** → o app entra no **Programa para Famílias**;
    - Segurança dos dados (v1.4): **coleta dados, opcionalmente**. Declare:
      - *Atividade no app → Interações no app*: coletado, **opcional**, para **Análise**, não compartilhado (estatísticas anônimas, só com autorização do adulto);
