@@ -37,7 +37,7 @@ PARA PAIS E PROFESSORES
 • Modos de alto contraste e de menos estímulos.
 
 SEGURO E SEM DISTRAÇÕES
-• Sem anúncios e sem rastreadores. Mundos 1 e 2 grátis; a versão completa é liberada por um adulto (compra única ou assinatura anual com 7 dias grátis) ou pela licença da escola.
+• Sem anúncios e sem rastreadores. Mundos 1 e 2 grátis; a versão completa é liberada por um adulto (compra única, para usar para sempre).
 • Funciona sem internet: tudo já vem no app.
 • O progresso fica só no aparelho.
 ```
@@ -81,13 +81,7 @@ Resultado esperado: **Livre**.
 ## Notas da versão (até 500)
 
 ```
-1.4.11: ícone novo da Lili e botões da fase numa linha só em celulares menores.
-```
-
-Versão anterior:
-
-```
-1.4: Mundos 1 e 2 grátis e versão completa (compra única ou assinatura anual com 7 dias grátis). Novo medidor de fluência leitora para os pais. Turma da escola: com o código do professor, o progresso aparece no painel do professor. Continua sem anúncios.
+Primeira versão do Ler Brincando! Alfabetização pelo método fônico com a Lili: 8 mundos de sons, letras, sílabas, palavras e histórias, com voz, figuras próprias e funcionamento sem internet. Mundos 1 e 2 grátis; a versão completa é uma compra única.
 ```
 
 ## Instruções de acesso para a revisão (Play Console → Conteúdo do app → Acesso ao app)
