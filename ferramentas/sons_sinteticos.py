@@ -1,22 +1,20 @@
-"""Som das consoantes sem gravar voz (v1.4.9), escolhido por escuta em 27/11/2026.
+"""Som das consoantes sem gravar voz (v1.4.9; S F X M N L V Z trocados na v1.4.12), escolhido por escuta.
 
-Voz sintética não diz consoante isolada, e recortar e esticar a fala gera ruído. Aqui cada grupo é feito de um jeito:
-  S F X        ruído filtrado (são só sopro, sem voz): filtros de referência para cada som
-  M N L V      gravação humana do Wikimedia Commons (CC BY-SA 3.0), só o trecho da consoante, convertida para voz
-               feminina com o vocoder WORLD (tom da Francisca, formantes ×1,12) e sustentada sem esticar
-  Z J          consoante da própria Francisca congelada com o WORLD; a vibração da voz (que a voz sintética perde e
-               faz o Z virar S) é recolocada abaixo de 1 kHz
+Voz sintética comum não diz consoante isolada, e recortar e esticar a fala gera ruído. Aqui cada grupo é feito de um jeito:
+  S F X M N L V Z  ElevenLabs (voz Graziella, narradora infantil pt-BR, modelo eleven_v3), texto "[softly] Ssssssssssss…"
+                   (X = "Shhhhhhhhhhh…"); só o trecho da consoante é recortado (janela em ELEVEN). Escolha do
+                   responsável em 05/12/2026, take a take, em comparação com os sons da v1.4.9.
+  J            consoante da própria Francisca congelada com o vocoder WORLD; a vibração da voz (que a voz sintética
+               perde e faz o J virar X) é recolocada abaixo de 1 kHz. O ElevenLabs entregou "X" em todas as tentativas.
   P B T D C G  família de sílabas da Francisca (PA-PE-PI-PO-PU; CA-CE-CI-CO-CU; GA-GE-GI-GO-GU): oclusiva não
                existe sozinha, então a criança ouve a consoante igual e a vogal mudando
-O resultado vai para audio/fonema_<letra>.mp3 com origem "sintetico" (gerar_audios.py não sobrescreve esses itens)
-e o crédito das gravações do Wikimedia vai para manifest.atribuicoes (aparece na Área dos Pais).
+O resultado vai para audio/fonema_<letra>.mp3 com origem "sintetico" (gerar_audios.py não sobrescreve esses itens).
 
-Fontes em ferramentas/fontes_sons/ (z/j_francisca = recorte "zzzá"/"jjjá" do fluxo Candidatos de fonemas;
-*_humano_wikimedia = arquivos do Commons). Precisa de: pip install pyworld soundfile pyloudnorm scipy + ffmpeg.
+Fontes em ferramentas/fontes_sons/ (<letra>_elevenlabs = take original do ElevenLabs; j_francisca = recorte "jjjá" do
+fluxo Candidatos de fonemas). Precisa de: pip install pyworld soundfile pyloudnorm scipy + ffmpeg.
 Uso: python ferramentas/sons_sinteticos.py [--letras S,F,...]"""
 import argparse, json, os, subprocess, zlib
 import numpy as np, soundfile as sf, pyworld as pw, pyloudnorm as pyln
-from scipy.signal import butter, sosfiltfilt, resample_poly
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AUDIO = os.path.join(RAIZ, 'audio')
@@ -25,15 +23,11 @@ TAXA = 24000
 F0_FRANCISCA = 193.5          # mediana do tom da Francisca nas consoantes sonoras (Hz)
 MARGEM_INI, MARGEM_FIM = .07, .06
 
-RUIDO = {  # faixas (Hz, Hz, peso) somadas
-    'S': [(6500, 11500, 1.0), (4200, 6500, .35)],
-    'X': [(2400, 4200, 1.0), (4200, 7500, .45), (1700, 2400, .25)],
-    'F': [(1200, 11500, 1.0)],
+ELEVEN = {  # trecho da consoante no take do ElevenLabs (s): sem a respiração inicial nem a vogal/estalo do fim
+    'S': (.08, 1.15), 'F': (.05, .78), 'X': (.05, 1.15), 'M': (.12, 1.45),
+    'N': (.12, .98), 'L': (.30, 1.95), 'V': (.12, 1.50), 'Z': (.05, .72),
 }
-HUMANO = {'M': (.06, .26), 'N': (.06, .31), 'L': (.06, .34), 'V': (.31, .51)}   # trecho da consoante na gravação (s)
-WIKI = {'M': 'Bilabial_nasal.ogg', 'N': 'Alveolar_nasal.ogg', 'L': 'Alveolar_lateral_approximant.ogg',
-        'V': 'Voiced_labiodental_fricative.ogg'}
-FRANCISCA = ['Z', 'J']
+FRANCISCA = ['J']
 FAMILIA = {'P': ['pa', 'pe', 'pi', 'po', 'pu'], 'B': ['ba', 'be', 'bi', 'bo', 'bu'], 'T': ['ta', 'te', 'ti', 'to', 'tu'],
            'D': ['da', 'de', 'di', 'do', 'du'], 'C': ['ca', 'ce', 'ci', 'co', 'cu'], 'G': ['ga', 'ge', 'gi', 'go', 'gu']}
 
@@ -104,27 +98,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--letras', default=None)
     a = ap.parse_args()
-    todas = list(RUIDO) + list(HUMANO) + FRANCISCA + list(FAMILIA)
+    todas = list(ELEVEN) + FRANCISCA + list(FAMILIA)
     letras = a.letras.upper().split(',') if a.letras else todas
     man = json.load(open(os.path.join(AUDIO, 'manifest.json'), encoding='utf-8'))
     for g in letras:
         k = 'fonema_' + g.lower()
         rng = np.random.default_rng(zlib.crc32(g.encode()))      # mesmo resultado a cada execução
-        if g in RUIDO:
-            n = int(.85 * TAXA); y = np.zeros(n)
-            for lo, hi, peso in RUIDO[g]:
-                y += peso * sosfiltfilt(butter(4, [lo, min(hi, TAXA / 2 - 200)], 'bandpass', fs=TAXA, output='sos'), rng.standard_normal(n))
-            mod = 1 + .06 * 40 * np.convolve(rng.standard_normal(n), np.hanning(4000) / np.hanning(4000).sum(), 'same')
-            gravar(k, y * mod * envelope(n), man, {'metodo': 'ruido'})
-        elif g in HUMANO:
-            hum = ler(os.path.join(FONTES, f'{g.lower()}_humano_wikimedia.mp3'), 44100)
-            i, f = HUMANO[g]
-            trecho = resample_poly(hum[int(i * 44100):int(f * 44100)], TAXA, 44100)
-            y = congelar(trecho, rng, .2, .8, f0_alvo=F0_FRANCISCA, warp=1.12, sonora=g in 'VZJ')
-            gravar(k, y, man, {'metodo': 'humano-world', 'fonte': 'File:' + WIKI[g].replace('_', ' ')})
-            man['atribuicoes'] = [z for z in man.get('atribuicoes', []) if z.get('fonema') != g] + [dict(
-                fonema=g, arquivo='File:' + WIKI[g].replace('_', ' '), autor='', licenca='CC BY-SA 3.0',
-                url='https://commons.wikimedia.org/wiki/File:' + WIKI[g])]
+        if g in ELEVEN:
+            i, f = ELEVEN[g]
+            x = ler(os.path.join(FONTES, f'{g.lower()}_elevenlabs.mp3'))[int(i * TAXA):int(f * TAXA)]
+            gravar(k, x * envelope(len(x), .06, .12), man, {'metodo': 'elevenlabs', 'voz': 'Graziella (ElevenLabs v3)'})
+            man['atribuicoes'] = [z for z in man.get('atribuicoes', []) if z.get('fonema') != g]   # não usa mais o Wikimedia
         elif g in FRANCISCA:
             y = congelar(ler(os.path.join(FONTES, f'{g.lower()}_francisca.mp3')), rng, .3, .75, sonora=True)
             gravar(k, y, man, {'metodo': 'francisca-world'})
