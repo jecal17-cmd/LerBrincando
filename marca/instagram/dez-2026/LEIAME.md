@@ -12,8 +12,8 @@ Estas peças já seguem a análise de dez/2026: falam "Mundos 1 e 2 grátis" e "
 
 ```
 Oi! Que bom que você quer testar 😊 São 2 passos:
-1. Entre neste grupo (é ele que libera o teste): [LINK DO GRUPO]
-2. Depois, abra este link no celular Android, toque em "Quero participar" e instale pela Google Play: [LINK DO TESTE]
+1. Entre neste grupo (é ele que libera o teste): https://groups.google.com/g/ler-brincando
+2. Depois, abra este link no celular Android, toque em "Quero participar" e instale pela Google Play: https://play.google.com/apps/testing/com.lerbrincando.app
 Fique com o app instalado por 14 dias. Qualquer dúvida ou problema, me chama aqui. Obrigado!
 ```
 
