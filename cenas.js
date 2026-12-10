@@ -249,7 +249,7 @@
     mp.append(abas, el('div', { class: 'cab-mundo' }, el('div', { class: 'placa' }, FIG ? el('span', { class: 'placa-ilha' }, FIG.img(FIG.mundo(m.id)), el('b', null, String(m.id))) : el('span', { class: 'placa-num' }, String(m.id)), el('div', null, el('h2', null, m.nome), el('div', { class: 'placa-sub' }, m.conteudo)),
       el('div', { class: 'placa-prog', 'aria-label': `${progM} de ${fasesM.length} fases` }, el('i', { style: { width: (progM / fasesM.length * 100) + '%' } }), el('span', null, `${progM}/${fasesM.length}`)))), el('div', { class: 'rolagem-mapa' }, trilha));
     tela(hud(), mp);
-    window.Visual.aplicarCenario(mundo, 'mapa');
+    window.Visual.aplicarCenario(mundo, 'mapa'); Musica.trocar('mapa');
     requestAnimationFrame(() => { if (alvoScroll) alvoScroll.scrollIntoView({ block: 'center', behavior: 'instant' }); else { const r = mp.querySelector('.rolagem-mapa'); r.scrollTop = r.scrollHeight; } });
     falar([S.f(m.nome), S.pausa(200), S.fala('mapa')]);
     if (!p.guiaMapa) { p.guiaMapa = true; Store.salvar(); guiaMapa(); }
@@ -274,7 +274,7 @@
     if (PREMIUM() && PREMIUM().faseBloqueada(idx)) return PREMIUM().avisoCrianca(idx);
     const f = D.fases[idx]; const p = Store.perfil;
     evento('fase_inicio', { fase: f.id, mundo: f.mundo, revisao: !!opc.revisao });
-    estado.mundoAtual = f.mundo; estado.emJogo = true; window.Visual.aplicarCenario(f.mundo, 'jogo');
+    estado.mundoAtual = f.mundo; estado.emJogo = true; window.Visual.aplicarCenario(f.mundo, 'jogo'); Musica.trocar(f.mundo);
     let itens = opc.itens || Motor.gerarItens(idx, p);
     Som.preCarregar(itens);
     if (idx + 1 < D.fases.length) setTimeout(() => { try { Som.preCarregar(Motor.gerarItens(idx + 1, p)); } catch (e) { /* */ } }, 3000);
@@ -683,7 +683,7 @@ ${selo}
     const cfg = Store.cfg;
     const salvar = () => { Store.salvar(); aplicarModos(); };
     const chk = (campo, rotulo, extra) => { const i = el('input', { type: 'checkbox' }); i.checked = !!cfg[campo]; i.onchange = () => { cfg[campo] = i.checked; salvar(); if (extra) extra(i.checked); }; return el('label', { class: 'linha' }, i, rotulo); };
-    const faixa = (campo, rotulo, min, max, passo) => { const i = el('input', { type: 'range', min, max, step: passo, value: cfg[campo], 'aria-label': rotulo }); const v = el('span', null, String(cfg[campo])); i.oninput = () => { cfg[campo] = Number(i.value); v.textContent = i.value; salvar(); }; return el('label', { class: 'linha' }, rotulo, i, v); };
+    const faixa = (campo, rotulo, min, max, passo) => { const i = el('input', { type: 'range', min, max, step: passo, value: cfg[campo], 'aria-label': rotulo }); const v = el('span', null, String(cfg[campo])); i.oninput = () => { cfg[campo] = Number(i.value); v.textContent = i.value; salvar(); if (campo === 'volMusica') Musica.abaixar(false); else if (campo === 'volEfeitos') Efeito.tocar('clique'); }; return el('label', { class: 'linha' }, rotulo, i, v); };
     // voz
     const sel = el('select', { 'aria-label': 'voz' }); sel.append(el('option', { value: '' }, 'Automática (melhor disponível)'));
     Som.vozes.forEach((v, i) => sel.append(el('option', { value: v.name, selected: v.name === cfg.voz }, `${i === 0 ? '⭐ ' : ''}${v.name} (${v.lang})${/natural|neural|online|google/i.test(v.name) ? ' — natural' : ''}`)));
@@ -697,7 +697,7 @@ ${selo}
     c.append(el('h3', null, '🖼️ Figuras'), (() => { const s = el('select', { 'aria-label': 'nomes das figuras' }, ...[['auto', 'Automático: nome sempre visível, exceto quando revelaria a resposta (aparece depois de responder)'], ['sempre', 'Sempre mostrar o nome (ajuda o adulto; pode facilitar a leitura)'], ['nunca', 'Nunca mostrar (só a figura)']].map(([v, t]) => el('option', { value: v, selected: (cfg.nomesFiguras || 'auto') === v }, t)));
         s.onchange = () => { cfg.nomesFiguras = s.value; salvar(); }; return el('label', { class: 'linha' }, 'Nome embaixo das figuras: ', s); })());
     c.append(el('h3', null, '🔤 Letras'), el('label', { class: 'linha' }, 'Tipo de letra: ', (() => { const s = el('select', { 'aria-label': 'tipo de letra' }, el('option', { value: 'alta', selected: cfg.caixa === 'alta' }, 'LETRA BASTÃO (CAIXA ALTA)'), el('option', { value: 'baixa', selected: cfg.caixa === 'baixa' }, 'minúsculas')); s.onchange = () => { cfg.caixa = s.value; salvar(); }; return s; })()), el('p', null, 'A partir do Mundo 6, as duas formas aparecem lado a lado.'));
-    c.append(el('h3', null, '🎵 Sons'), chk('musica', 'Música de fundo (calma; abaixa quando a voz fala)', (v) => (v ? (Som.desbloquear(), Musica.iniciar()) : Musica.parar())), faixa('volMusica', 'Volume da música', 0, 1, 0.1), chk('efeitos', 'Efeitos sonoros'), faixa('volEfeitos', 'Volume dos efeitos', 0, 1, 0.1));
+    c.append(el('h3', null, '🎵 Sons'), chk('musica', 'Música de fundo (uma por mundo; abaixa quando a voz fala)', (v) => (v ? (Som.desbloquear(), Musica.iniciar()) : Musica.parar())), faixa('volMusica', 'Volume da música', 0, 1, 0.1), chk('efeitos', 'Efeitos sonoros'), faixa('volEfeitos', 'Volume dos efeitos', 0, 1, 0.1));
     // microfone
     const micBox = el('div');
     if (!Micro.suportado) micBox.append(el('p', { class: 'aviso' }, 'Este navegador não oferece reconhecimento de fala (o Firefox não tem; o Safari é parcial). O recurso fica oculto e as fases de leitura em voz alta usam a confirmação do adulto.'));

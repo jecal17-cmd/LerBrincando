@@ -74,7 +74,8 @@ Jogo web completo para crianças de **5 a 7 anos** que já conhecem o nome e a f
 | `visual.js` | Cenários SVG de cada mundo e trilha do mapa. |
 | `gerar_audios.bat` / `.sh` | Gera ou atualiza o Banco de Áudio com um clique (Windows / macOS e Linux). |
 | `ferramentas/pronuncias.json` | Correções manuais de pronúncia. |
-| `game.js` | Armazenamento, áudio (Banco → voz do navegador), síntese de fonemas, efeitos, música, microfone, mascote, confete. |
+| `game.js` | Armazenamento, áudio (Banco → voz do navegador), síntese de fonemas, efeitos e música (arquivos de `sons/`, com som sintetizado como reserva), microfone, mascote, confete. |
+| `sons/` | Efeitos sonoros (`efeitos/`) e músicas de fundo do mapa e de cada mundo (`musica/`), gerados no ElevenLabs. |
 | `minijogos.js` | Renderizadores dos minijogos, andaime de 3 níveis, karaokê. |
 | `cenas.js` | Cenas: início, perfis, avaliação, mapa, executor de fases, resultado, loja, álbum, medalhas, certificado e Área dos Pais. |
 | `sw.js`, `manifest.webmanifest`, `icones/` | PWA: instala na tela inicial e funciona offline. |
