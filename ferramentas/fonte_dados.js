@@ -1,7 +1,7 @@
 /* Fonte de dados do Ler Brincando (editável). Rode:  node ferramentas/construir_dados.js
    para gerar data.js (JSON) com os campos derivados e verificados. */
 module.exports = {
-  versao: '1.4.12',
+  versao: '1.4.13',
 
   // ------------------------------------------------------------------ MUNDOS
   mundos: [
@@ -648,7 +648,7 @@ module.exports = {
     'Figuras: desenhos próprios do Ler Brincando, no estilo da Lili.',
     'Vozes: vozes neurais em português do Brasil (Francisca e Thalita, da Microsoft) e, nos sons de S, F, X, M, N, L, V, Z e J, vozes do ElevenLabs (Graziella e outra voz no J).',
     'Letras: fontes Andika (SIL International) e Baloo 2, licença SIL Open Font 1.1.',
-    'Efeitos sonoros, música e confete: feitos pelo próprio jogo.',
+    'Efeitos sonoros e músicas de fundo: criados com o ElevenLabs para este jogo. Confete: feito pelo próprio jogo.',
     'Personagens, histórias e textos: originais, criados para este jogo.'
   ],
   // Notas completas de licença e de publicação: aparecem só na Área técnica
@@ -658,11 +658,12 @@ module.exports = {
     'Fontes: Andika (SIL International) e Baloo 2, SIL Open Font License 1.1, incluídas no jogo (pasta fontes/).',
     'Voz alternativa: Piper TTS (Rhasspy/Open Home Foundation, licença MIT) com o modelo pt_BR-faber-medium. Confira a licença do modelo baixado no arquivo .onnx.json/MODEL_CARD e registre aqui.',
     'Fonemas alternativos (opcional): gravações do Alfabeto Fonético Internacional no Wikimedia Commons — a atribuição de cada arquivo usado aparece no painel do Banco de Áudio (licenças variam por arquivo).',
-    'Efeitos sonoros, música e confete: gerados pelo próprio jogo (Web Audio API e canvas), sem arquivos externos.',
+    'Efeitos sonoros e músicas de fundo: gerados no ElevenLabs (efeitos: eleven_text_to_sound_v3; músicas: eleven_music_v2_5, instrumentais) e escolhidos por escuta; arquivos em sons/. Se um arquivo não carregar, o jogo usa os sons sintetizados (Web Audio API). Confete: canvas.',
     'Compras: Google Play Billing Library (plugin próprio CobrancaPlugin.java). Nuvem opcional (turma e estatísticas anônimas): Supabase, configurada em config.js; esquema e regras de acesso em supabase/esquema.sql.',
     'Personagens, histórias e textos: originais, criados para este jogo.'
   ],
   changelog: [
+    '1.4.13 — Efeitos sonoros novos (acerto, erro, estrela, moeda, baú, subiu de nível, página, palma e clique) e música de fundo própria para o mapa e para cada um dos 8 mundos, com volume baixo, fusão suave no loop e abaixando quando a voz fala.',
     '1.4.12 — Sons das letras S, F, X, M, N, L, V, Z e J regravados com voz natural (ElevenLabs): o S, o F e o X deixam de soar como chiado de rádio. R, NH, LH e as famílias de sílabas continuam iguais.',
     '1.4.10 — O jogo não usa mais as imagens OpenMoji: todas as figuras são desenhos próprios no estilo da Lili, inclusive 37 figuras novas das histórias e frases (rostos, gestos, sinais, flores, livros, crianças dançando e pintinhos) e o fundo de cada cena. Na história Oi, Ioiô!, o pintinho não aparece mais com a figura do BICO.',
     '1.4.9 — Sons das letras refeitos: S, F e X com sopro limpo; M, N, L e V com som humano em voz feminina; Z e J com vibração da voz (não viram mais S e X); P, B, T, D, C e G pela família de sílabas (PA-PE-PI-PO-PU, CA-CE-CI-CO-CU, GA-GE-GI-GO-GU).',

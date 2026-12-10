@@ -123,6 +123,7 @@
       if (!this.manifest && location.protocol.startsWith('http')) {
         try { const r = await fetch('audio/manifest.json', { cache: 'no-cache' }); if (r.ok) this.manifest = await r.json(); } catch (e) { /* sem banco */ }
       }
+      Efeito.precarregar();
     },
     carregarVozes() {
       if (!('speechSynthesis' in window)) return;
@@ -305,8 +306,29 @@
     }
   };
 
-  // ---- Efeitos sonoros (Web Audio, ADSR, < 400 ms, sem buzina)
+  // ---- Arquivos de som (sons/efeitos e sons/musica, gerados no ElevenLabs): decodifica uma vez e guarda
+  const Arquivo = {
+    buf: new Map(), pend: new Map(),
+    carregar(url) {
+      if (this.buf.has(url)) return Promise.resolve(this.buf.get(url));
+      if (this.pend.has(url)) return this.pend.get(url);
+      const ctx = Som.ctx; if (!ctx || typeof fetch !== 'function') return Promise.resolve(null);
+      const p = fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null))
+        .then((ab) => (ab ? new Promise((ok, falha) => ctx.decodeAudioData(ab, ok, falha)) : null))
+        .then((b) => { if (b) this.buf.set(url, b); return b; })
+        .catch(() => null)
+        .finally(() => this.pend.delete(url));
+      this.pend.set(url, p); return p;
+    },
+    soltar(url) { this.buf.delete(url); }
+  };
+
+  // ---- Efeitos sonoros: arquivo escolhido por escuta; se não carregar, usa o som sintetizado (Web Audio)
   const Efeito = {
+    nomes: ['acerto', 'erro', 'estrela', 'moeda', 'bau', 'nivel', 'pagina', 'palma', 'clique'],
+    ganhos: { acerto: 0.7, erro: 0.55, estrela: 0.6, moeda: 0.6, bau: 0.75, nivel: 0.75, pagina: 0.6, palma: 0.8, clique: 0.45 },
+    url(nome) { return 'sons/efeitos/' + nome + '.mp3'; },
+    precarregar() { if (Som.ctx) this.nomes.forEach((n) => Arquivo.carregar(this.url(n))); },
     nota(freq, ini, dur, tipo = 'sine', vol = 0.25) {
       const ctx = Som.ctx; if (!ctx || !Store.cfg.efeitos) return;
       const t = ctx.currentTime + ini; const o = ctx.createOscillator(); const g = ctx.createGain();
@@ -317,6 +339,16 @@
     },
     tocar(nome) {
       if (!Som.ctx || !Store.cfg.efeitos) return;
+      const b = Arquivo.buf.get(this.url(nome));
+      if (b) {
+        const ctx = Som.ctx; const s = ctx.createBufferSource(); const g = ctx.createGain();
+        s.buffer = b; g.gain.value = (this.ganhos[nome] || 0.6) * Store.cfg.volEfeitos;
+        s.connect(g).connect(ctx.destination); s.start(); return;
+      }
+      if (this.nomes.includes(nome)) Arquivo.carregar(this.url(nome));
+      this.sintetizado(nome);
+    },
+    sintetizado(nome) {
       switch (nome) {
         case 'acerto': [523, 659, 784].forEach((f, i) => this.nota(f, i * 0.07, 0.18, 'triangle', 0.22)); break;
         case 'erro': this.nota(330, 0, 0.16, 'sine', 0.12); this.nota(294, 0.13, 0.2, 'sine', 0.1); break;
@@ -332,27 +364,68 @@
     }
   };
 
-  // ---- Música de fundo procedural (calma, opcional, com ducking quando a voz fala)
+  // ---- Música de fundo: uma faixa por mundo + uma do mapa (60 s, em loop com fusão suave de 3 s).
+  // Abaixa quando a voz fala (ducking). Se o arquivo não carregar, toca a melodia procedural.
   const Musica = {
-    ativo: false, ganho: null, timer: null, nivel: 1,
+    ativo: false, ganho: null, timer: null, faixa: 'mapa', fontes: [], token: 0,
+    nivelBase() { return 0.22 * Store.cfg.volMusica; },
+    url(f) { return 'sons/musica/' + f + '.mp3'; },
     iniciar() {
       if (this.ativo || !Som.ctx || !Store.cfg.musica || Store.cfg.menosEstimulos) return;
       this.ativo = true; const ctx = Som.ctx;
-      this.ganho = ctx.createGain(); this.ganho.gain.value = 0.05 * Store.cfg.volMusica; this.ganho.connect(ctx.destination);
-      const escala = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3]; let i = 2;
+      this.ganho = ctx.createGain(); this.ganho.gain.value = this.nivelBase() * (Som.falando ? 0.25 : 1); this.ganho.connect(ctx.destination);
+      this.tocarFaixa(this.faixa);
+    },
+    // troca a faixa: 'mapa' ou o número do mundo (1 a 8)
+    trocar(f) {
+      const nova = typeof f === 'number' ? 'm' + f : f;
+      if (!nova || nova === this.faixa) return;
+      const antiga = this.faixa; this.faixa = nova;
+      if (this.ativo) { this.tocarFaixa(nova); Arquivo.soltar(this.url(antiga)); }
+    },
+    pararFontes(fade = 1.2) {
+      const ctx = Som.ctx; clearTimeout(this.timer); this.timer = null;
+      this.fontes.forEach(({ s, g }) => { try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, fade / 4); s.stop(ctx.currentTime + fade); } catch (e) { /* */ } });
+      this.fontes = [];
+    },
+    async tocarFaixa(f) {
+      const meu = ++this.token; this.pararFontes();
+      const b = await Arquivo.carregar(this.url(f));
+      if (meu !== this.token || !this.ativo || !this.ganho) return;
+      if (!b) { this.procedural(meu); return; }
+      const FUSAO = 3; const ctx = Som.ctx;
+      const tocarVez = (t0, entrada) => {
+        if (meu !== this.token || !this.ativo || !this.ganho) return;
+        const s = ctx.createBufferSource(); const g = ctx.createGain(); s.buffer = b;
+        const fim = t0 + b.duration;
+        g.gain.setValueAtTime(entrada ? 0 : 1, t0); if (entrada) g.gain.linearRampToValueAtTime(1, t0 + 1.5);
+        g.gain.setValueAtTime(1, Math.max(t0 + 1.6, fim - FUSAO)); g.gain.linearRampToValueAtTime(0, fim);
+        s.connect(g).connect(this.ganho); s.start(t0); s.stop(fim + 0.05);
+        const item = { s, g }; this.fontes.push(item);
+        s.onended = () => { this.fontes = this.fontes.filter((x) => x !== item); };
+        const prox = fim - FUSAO;
+        this.timer = setTimeout(() => tocarVez(prox, true), Math.max(0, (prox - ctx.currentTime - 1) * 1000));
+      };
+      tocarVez(ctx.currentTime + 0.05, true);
+    },
+    procedural(meu) {
+      const ctx = Som.ctx; const escala = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3]; let i = 2;
       const tocar = () => {
-        if (!this.ativo) return;
+        if (!this.ativo || meu !== this.token || !this.ganho) return;
         i = Math.max(0, Math.min(escala.length - 1, i + [-2, -1, 1, 2, 0][Math.floor(Math.random() * 5)]));
         const t = ctx.currentTime; const o = ctx.createOscillator(); const g = ctx.createGain(); o.type = 'sine'; o.frequency.value = escala[i];
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.6, t + 0.3); g.gain.exponentialRampToValueAtTime(0.001, t + 1.8);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.14, t + 0.3); g.gain.exponentialRampToValueAtTime(0.0002, t + 1.8);
         o.connect(g).connect(this.ganho); o.start(t); o.stop(t + 1.9);
-        if (Math.random() < 0.3) { const o2 = ctx.createOscillator(); const g2 = ctx.createGain(); o2.frequency.value = escala[i] / 2; g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(0.35, t + 0.5); g2.gain.exponentialRampToValueAtTime(0.001, t + 2.6); o2.connect(g2).connect(this.ganho); o2.start(t); o2.stop(t + 2.7); }
+        if (Math.random() < 0.3) { const o2 = ctx.createOscillator(); const g2 = ctx.createGain(); o2.frequency.value = escala[i] / 2; g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(0.08, t + 0.5); g2.gain.exponentialRampToValueAtTime(0.0002, t + 2.6); o2.connect(g2).connect(this.ganho); o2.start(t); o2.stop(t + 2.7); }
         this.timer = setTimeout(tocar, 700 + Math.random() * 500);
       };
       tocar();
     },
-    parar() { this.ativo = false; clearTimeout(this.timer); if (this.ganho) { try { this.ganho.disconnect(); } catch (e) { /* */ } this.ganho = null; } },
-    abaixar(sim) { if (!this.ganho || !Som.ctx) return; const alvo = 0.05 * Store.cfg.volMusica * (sim ? 0.25 : 1); this.ganho.gain.setTargetAtTime(alvo, Som.ctx.currentTime, 0.15); }
+    parar() {
+      this.ativo = false; this.token++; if (Som.ctx) this.pararFontes(0.4); clearTimeout(this.timer);
+      const g = this.ganho; this.ganho = null; if (g) setTimeout(() => { try { g.disconnect(); } catch (e) { /* */ } }, 600);
+    },
+    abaixar(sim) { if (!this.ganho || !Som.ctx) return; const alvo = this.nivelBase() * (sim ? 0.25 : 1); this.ganho.gain.setTargetAtTime(alvo, Som.ctx.currentTime, 0.15); }
   };
 
   // ---- Microfone (opcional, desligado por padrão, exige consentimento do adulto)
