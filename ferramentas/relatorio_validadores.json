@@ -1,6 +1,6 @@
 {
- "geral": "REPROVADO",
- "data": "2026-12-12T16:12:48.800Z",
+ "geral": "APROVADO",
+ "data": "2026-12-12T18:56:51.833Z",
  "relatorio": [
   {
    "id": "V1",
@@ -169,21 +169,9 @@
   {
    "id": "V11",
    "nome": "Cobertura do Banco de Áudio",
-   "status": "REPROVADO",
-   "detalhes": [
-    "ausente: frase_olhe_bem_onde_esta1_cada_figur_dd4abd16",
-    "ausente: frase_agora_as_cartas_viraram_encont_1b147fd",
-    "ausente: frase_o_robo2_fala_devagarinho_som_p_ba3b88a",
-    "ausente: frase_quantos_sonzinhos_tem",
-    "ausente: frase_olhe_bem_as_cartas_antes_de_el_7749d7ad",
-    "ausente: frase_olhe_bem_as_cartas_antes_de_el_d4602ab6",
-    "ausente: frase_o_robo2_fala_a_palavra_som_por_5265cc1f",
-    "ausente: frase_escute_a_palavra_toque_no_tamb_387e7313",
-    "ausente: frase_fale_cada_som_devagar_esticand_abf18979",
-    "ausente: frase_robo2_dos_sons",
-    "ausente: frase_conte_os_sons"
-   ],
-   "resumo": "1632 necessários · 4352 no manifest"
+   "status": "APROVADO",
+   "detalhes": [],
+   "resumo": "1632 necessários · 4363 no manifest"
   },
   {
    "id": "V12",
