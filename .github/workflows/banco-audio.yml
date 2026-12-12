@@ -15,7 +15,7 @@ on:
         options: [azure, kokoro]
         default: azure
       tipos:
-        description: 'Tipos de som a regerar (palavra, nome, frase, hist, frasejogo, silaba, fonema, silabado)'
+        description: 'Tipos de som a regerar, separados por vírgula: palavra, nome, frase, hist, frasejogo, silaba, fonema, silabado (v1.5: silaba,silabado,frase)'
         default: 'palavra,nome,frase,hist,frasejogo'
 
 permissions:

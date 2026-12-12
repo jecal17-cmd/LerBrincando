@@ -25,7 +25,7 @@ Uso:
   python gerar_audios.py --velocidade -20%       # ainda mais calmo (edge)
   python gerar_audios.py --listar | --qc | --wikimedia
 """
-import argparse, asyncio, io, json, os, re, shutil, subprocess, sys, time, urllib.request, urllib.parse, wave
+import argparse, asyncio, io, json, os, re, shutil, subprocess, sys, time, unicodedata, urllib.request, urllib.parse, wave
 
 VERSAO_GERADOR = 3   # (v1.5: E/O fechados nas sílabas isoladas e símbolos do Azure corrigidos → regerar os tipos silaba e silabado)
 VOZ_NH = 'pt-BR-ThalitaMultilingualNeural'   # voz usada só nas sílabas com NH (motor azure)
@@ -468,6 +468,17 @@ class MotorAzure:
         if not self.chave: sys.exit('Defina AZURE_SPEECH_KEY (e AZURE_SPEECH_REGION) com os dados do recurso Speech no portal do Azure.')
         self.voz = voz or 'pt-BR-FranciscaNeural'
         self.url = f'https://{self.regiao}.tts.speech.microsoft.com/cognitiveservices/v1'
+        self.ok = 0; self.falhas = 0; self.ultimo_erro = ''
+        # confere a chave e a região ANTES de começar (sem isso, um erro de chave virava um banco vazio com o fluxo "verde")
+        try: self._um('teste', '0%')
+        except Exception as e: sys.exit('O Azure recusou o pedido de teste: ' + MotorAzure.explicar(e))
+    @staticmethod
+    def explicar(e):
+        cod = getattr(e, 'code', None)
+        dica = {401: 'chave inválida ou de outra região (confira AZURE_SPEECH_KEY e AZURE_SPEECH_REGION no recurso Speech do portal)',
+                403: 'acesso negado: recurso desativado ou região errada', 404: 'região errada em AZURE_SPEECH_REGION',
+                429: 'limite do plano atingido (o plano grátis F0 tem cota mensal de caracteres)', 400: 'pedido SSML recusado'}.get(cod)
+        return f'HTTP {cod}: {dica}' if cod else f'{type(e).__name__}: {e}'
     def _um(self, texto, rate):
         from xml.sax.saxutils import escape
         voz = self.voz
@@ -506,7 +517,9 @@ class MotorAzure:
             k, t, r = p
             try:
                 x, taxa = decodificar(self._um(t, r)); res[k] = (x, taxa, [])  # sem tempos por palavra: o karaokê usa o modo palavra a palavra
-            except Exception as e: print('  ! falhou', k, e)
+                self.ok += 1
+            except Exception as e:
+                self.falhas += 1; self.ultimo_erro = MotorAzure.explicar(e); print('  ! falhou', k, self.ultimo_erro)
         with ThreadPoolExecutor(max_workers=4) as ex: list(ex.map(tarefa, pedidos))
         return res
 
@@ -620,7 +633,18 @@ def principal():
                 'fonema_m', 'fonema_s', 'fonema_a', 'fonema_a3', 'nome_m', 'frase_' + slug(D['falas']['boasVindas']), 'frase_' + slug(D['elogios']['aposErro'][0]), 'hist_h3_1'}
         itens = [it for it in itens if it['chave'] in alvo]; a.refazer = True
     if a.tipos:
-        tipos = set(a.tipos.split(',')); itens = [it for it in itens if it['tipo'] in tipos]
+        # aceita "sílabas, Silabado, frases": sem acento, minúsculo e no singular
+        validos = {'palavra', 'silaba', 'fonema', 'nome', 'frase', 'hist', 'frasejogo', 'silabado'}
+        norm = lambda t: unicodedata.normalize('NFD', t.strip().lower()).encode('ascii', 'ignore').decode()
+        tipos = set()
+        for t in a.tipos.split(','):
+            t = norm(t)
+            if not t: continue
+            if t not in validos and t.endswith('s') and t[:-1] in validos: t = t[:-1]
+            if t not in validos: sys.exit(f"Tipo desconhecido em --tipos: '{t}'. Use: {', '.join(sorted(validos))}")
+            tipos.add(t)
+        print('Tipos:', ', '.join(sorted(tipos)))
+        itens = [it for it in itens if it['tipo'] in tipos]
     os.makedirs(PASTA, exist_ok=True)
     caminho_man = os.path.join(PASTA, 'manifest.json')
     man = json.load(open(caminho_man, encoding='utf-8')) if os.path.exists(caminho_man) and not a.refazer else {'itens': {}, 'atribuicoes': []}
@@ -887,6 +911,10 @@ def principal():
                 'ferramentas/pronuncias.json (ex.: "silaba_ve": "vê") e rode: python gerar_audios.py --tipos silaba,fonema\n\n')
         f.write('\n'.join(revisar) or '(nenhum)')
     print(f'Banco gerado em {time.time() - t0:.0f}s com a voz {motor.voz}. Suspeitos para revisar: {len(revisar)} (veja audio/revisar.txt)')
+    falhas = getattr(motor, 'falhas', 0); oks = getattr(motor, 'ok', 0)
+    if falhas: print(f'Pedidos que falharam: {falhas} de {falhas + oks}. Último erro: {motor.ultimo_erro}')
+    if falhas and falhas > oks:
+        sys.exit(f'A maior parte dos pedidos falhou ({falhas} de {falhas + oks}): {motor.ultimo_erro}. O banco NÃO deve ser publicado.')
     if a.amostra: print('Escute os arquivos em audio_amostra/. Depois rode sem --amostra.')
     qualidade(man, itens, D)
 
