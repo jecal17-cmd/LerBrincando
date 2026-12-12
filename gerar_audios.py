@@ -284,7 +284,10 @@ def normalizar(x, taxa):
         rms = np.sqrt(np.mean(x ** 2) + 1e-12); alvo = 10 ** ((META_LUFS - 3) / 20)  # aproximação por RMS
         x = x * (alvo / rms)
     pico = np.max(np.abs(x)) if len(x) else 0
-    if pico > 0.98: x = x * (0.98 / pico)
+    if pico > 0.98:
+        # pico isolado (ex.: toque do R) impediria chegar ao volume: limitador suave em vez de baixar tudo
+        lim = lambda y, th=0.8, teto=0.97: np.where(np.abs(y) > th, np.sign(y) * (th + (teto - th) * np.tanh((np.abs(y) - th) / (teto - th))), y)
+        x = lim(x).astype('float32')
     return x
 
 def medir(x, taxa):
