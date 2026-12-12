@@ -56,7 +56,7 @@ jobs:
           sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $VERSAO;/g; s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g" ios/App/App.xcodeproj/project.pbxproj
           python3 -m pip install -q --break-system-packages pillow || python3 -m pip install -q pillow
           ICONE=$(ls ios/App/App/Assets.xcassets/AppIcon.appiconset/*.png | head -1)
-          python3 ferramentas/gerar_icones_arte.py icones/arte-icone.png - --cor '#7FD6F5' --ios "$ICONE"
+          python3 ferramentas/gerar_icones_arte.py icones/arte-icone.png - --sem-moldura --cor '#7FD6F5' --ios "$ICONE"
 
       - name: Compila para o Simulador (sem assinatura)
         run: |

@@ -16,18 +16,22 @@ window.LB_CONFIG = {
   paywall: { android: true, web: true, ios: false },
   // Produtos cadastrados na Play Console (Monetizar → Produtos). Os IDs precisam ser exatamente estes.
   produtos: [
-    { id: 'completo_vitalicio', tipo: 'inapp', nome: 'Compra única', detalhe: 'Pague uma vez e use para sempre, até 4 crianças.' },
-    { id: 'completo_anual', tipo: 'subs', nome: 'Assinatura anual', detalhe: 'Com 7 dias grátis para experimentar. Cancele quando quiser na Google Play.' }
+    { id: 'completo_vitalicio', tipo: 'inapp', nome: 'Compra única', detalhe: 'Pague uma vez e use para sempre, até 4 crianças.' }
+    // Assinatura anual: reservada para escolas e professores (uso por vários anos). Fica desligada até existirem
+    // parcerias com escolas. Para religar, volte esta linha e ative o plano "anual" de completo_anual na Play Console.
+    // { id: 'completo_anual', tipo: 'subs', nome: 'Assinatura anual', detalhe: 'Com 7 dias grátis para experimentar. Cancele quando quiser na Google Play.' }
   ],
   // Preço mostrado quando a loja não responde (na Play, o preço oficial vem da própria loja)
-  precoReferencia: { completo_vitalicio: 'R$ 39,90', completo_anual: 'R$ 89,90 por ano' },
+  precoReferencia: { completo_vitalicio: 'R$ 39,90' },
   // Página do app na Google Play (para quem joga no navegador)
   linkPlay: 'https://play.google.com/store/apps/details?id=com.lerbrincando.app',
   // Contato para escolas e redes (aparece na tela da versão completa)
   contatoEscolas: '',
 
-  // ---- Chave fixa de TESTE: digitada na tela "Versão completa", libera os mundos pagos neste aparelho sem compra.
-  // Fica salva no aparelho (não precisa desinstalar o app para testar de novo). SÓ PARA TESTES:
-  // o fluxo do App Android esvazia este campo quando há chave de upload (build da Play). Deixe '' para desligar.
-  chaveTeste: 'LB-TESTE-7K4Q-92XM'
+  // ---- Código de acesso (revisão da Google Play e testes): digitado na tela "Versão completa", libera os mundos pagos
+  // neste aparelho sem compra. Só o resumo SHA-256 de "lerbrincando:" + código fica aqui, então ler este arquivo não
+  // revela o código. Para trocar: python ferramentas/codigo_acesso.py NOVO-CODIGO. Deixe '' para desligar.
+  codigoAcessoHash: '283a6d9421b138d395d71c1aaa5815719897a8f479f8eb58bc9793817bb3a4ee',
+  // Chave de teste em texto (só para testes locais; o fluxo do App Android a esvazia no build da Play). Deixe ''.
+  chaveTeste: ''
 };

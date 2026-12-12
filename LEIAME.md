@@ -14,7 +14,7 @@
 > - **Vozes com licença:** todo o Banco de Áudio foi regerado com o Azure; as frases das histórias são faladas de uma vez, com os tempos do karaokê estimados (erro medido de cerca de 80 ms).
 
 > **Novidades da v1.4.0** (monetização e escolas)
-> - **Versão completa:** Mundos 1 e 2 grátis; do 3 ao 8, compra pela Google Play (compra única ou assinatura anual com 7 dias grátis), sempre depois do desafio para adultos. No iOS, tudo aberto até existir a compra pela App Store. Ajustes em `config.js`; guia da Play Console em [ANDROID.md](ANDROID.md), seção 8.
+> - **Versão completa:** Mundos 1 e 2 grátis; do 3 ao 8, compra pela Google Play (compra única; a assinatura anual fica reservada para escolas), sempre depois do desafio para adultos. No iOS, tudo aberto até existir a compra pela App Store. Ajustes em `config.js`; guia da Play Console em [ANDROID.md](ANDROID.md), seção 8.
 > - **Medidor de fluência leitora:** Área dos Pais → 📈 Fluência. Teste de 1 minuto mediado pelo adulto, com palavras corretas por minuto (PCPM), precisão, histórico e gravação opcional.
 > - **Turma da escola e painel do professor:** código de turma no jogo (Área dos Pais → 🏫 Escola) e `professor.html` para o professor acompanhar cada aluno. A licença da escola libera a versão completa. Guia em [docs/NUVEM.md](docs/NUVEM.md).
 > - **Estatísticas anônimas** de uso, só com autorização do adulto, e consultas de funil e retenção em `supabase/consultas.sql`.
@@ -22,7 +22,7 @@
 > - **App iOS:** fluxo **App iOS** que gera e compila o projeto no GitHub; envio ao TestFlight com os Secrets da Apple. Guia em [IOS.md](IOS.md).
 > - **Testes:** `python ferramentas/teste_monetizacao.py` cobre paywall, compra simulada, turma, estatísticas e fluência (loja e nuvem simuladas no navegador).
 
-> **Novidade da v1.3.1:** ícone novo (a Lili dourada com letras coloridas). A arte fica em `icones/arte-icone.png`; para gerar de novo todos os tamanhos do Android, a tela de abertura e os ícones da web, rode `python ferramentas/gerar_icones_arte.py icones/arte-icone.png android/app/src/main/res --cor '#7FD6F5' --web icones/icone-192.png icones/icone-512.png --loja loja/icone-512.png`.
+> **Novidade da v1.3.1:** ícone novo (a Lili dourada com letras coloridas). A arte fica em `icones/arte-icone.png`; para gerar de novo todos os tamanhos do Android, a tela de abertura e os ícones da web, rode `python ferramentas/gerar_icones_arte.py icones/arte-icone.png android/app/src/main/res --sem-moldura --cor '#7FD6F5' --web icones/icone-192.png icones/icone-512.png --loja loja/icone-512.png`.
 
 > **Novidades da v1.3.0** (a partir da avaliação de usuário novo)
 > - **Instrução na tela:** cada atividade mostra uma etiqueta curta com o que fazer (toque nela para ouvir de novo); a avaliação inicial ganhou botão de ouvir.
@@ -74,7 +74,8 @@ Jogo web completo para crianças de **5 a 7 anos** que já conhecem o nome e a f
 | `visual.js` | Cenários SVG de cada mundo e trilha do mapa. |
 | `gerar_audios.bat` / `.sh` | Gera ou atualiza o Banco de Áudio com um clique (Windows / macOS e Linux). |
 | `ferramentas/pronuncias.json` | Correções manuais de pronúncia. |
-| `game.js` | Armazenamento, áudio (Banco → voz do navegador), síntese de fonemas, efeitos, música, microfone, mascote, confete. |
+| `game.js` | Armazenamento, áudio (Banco → voz do navegador), síntese de fonemas, efeitos e música (arquivos de `sons/`, com som sintetizado como reserva), microfone, mascote, confete. |
+| `sons/` | Efeitos sonoros (`efeitos/`) e músicas de fundo do mapa e de cada mundo (`musica/`), gerados no ElevenLabs. |
 | `minijogos.js` | Renderizadores dos minijogos, andaime de 3 níveis, karaokê. |
 | `cenas.js` | Cenas: início, perfis, avaliação, mapa, executor de fases, resultado, loja, álbum, medalhas, certificado e Área dos Pais. |
 | `sw.js`, `manifest.webmanifest`, `icones/` | PWA: instala na tela inicial e funciona offline. |

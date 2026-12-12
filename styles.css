@@ -575,3 +575,5 @@ select { max-width: 100%; text-overflow: ellipsis; }
 .memoria-tempo i { display: block; height: 100%; background: linear-gradient(90deg, #ffd35c, #7ad39a); transform-origin: left center; transform: scaleX(1); }
 /* história: lugar da resposta escondido durante a pergunta */
 .atores .resposta-oculta { display: inline-grid; place-items: center; width: 1.1em; height: 1.1em; border-radius: 30%; border: 4px dashed #8aa0d6; background: rgba(255, 255, 255, .7); color: #5a6fae; font-weight: 800; font-size: .8em; }
+/* Celulares de 360 px (os mais comuns no Android): os 5 botões da fase cabem numa linha, ainda com 52 px de alvo */
+@media (max-width: 400px) { .barra-jogo .btn.redondo { width: 52px; height: 52px; min-width: 52px; min-height: 52px; font-size: 1.3rem; } }

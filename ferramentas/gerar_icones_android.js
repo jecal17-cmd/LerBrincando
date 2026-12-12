@@ -1,6 +1,6 @@
 /* Gera os ícones e a tela de abertura do app Android a partir de icones/icone.svg (a corujinha Lili).
    ATENÇÃO: desde a v1.3.1 o ícone do app vem da arte icones/arte-icone.png, gerada com
-   python ferramentas/gerar_icones_arte.py icones/arte-icone.png android/app/src/main/res --cor '#7FD6F5' --web icones/icone-192.png icones/icone-512.png --loja loja/icone-512.png
+   python ferramentas/gerar_icones_arte.py icones/arte-icone.png android/app/src/main/res --sem-moldura --cor '#7FD6F5' --web icones/icone-192.png icones/icone-512.png --loja loja/icone-512.png
    Enquanto essa arte existir, este script só gera a imagem de destaque da loja (loja/destaque-1024x500.png).
    Também gera as imagens da loja: ícone 512×512 e imagem de destaque 1024×500 (loja/).
    Uso: node ferramentas/gerar_icones_android.js   (precisa do Playwright com Chromium) */

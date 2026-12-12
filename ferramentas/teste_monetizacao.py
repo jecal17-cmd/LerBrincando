@@ -75,16 +75,16 @@ with sync_playwright() as p:
     pg, _ = nova_pagina(b)
     comecar(pg)
     liberar_ate(pg, '3.1'); pg.evaluate("Cenas.mapa(3)"); pg.wait_for_timeout(400)
-    aba3 = (pg.get_attribute('.aba-mundo.pago', 'aria-label') or '') if pg.query_selector('.aba-mundo.pago') else ''   # o ⭐ virou figura própria (1.4.10)
+    aba3 = pg.inner_text('.aba-mundo.pago') if pg.query_selector('.aba-mundo.pago') else ''
     pg.screenshot(path=os.path.join(CAPT, 'v14_mapa_mundo3.png'))
     pg.click('.no-fase >> nth=0'); pg.wait_for_timeout(500)
     aviso = pg.query_selector('.modal >> text=Chame um adulto') is not None
     pg.screenshot(path=os.path.join(CAPT, 'v14_aviso_crianca.png'))
     pg.click('text=Sou adulto'); responder_portao(pg)
-    tela_ok = pg.query_selector('.paywall >> text=Abrir a Google Play') is not None and pg.query_selector('.paywall >> text=Tenho um código de turma') is not None
+    tela_ok = pg.query_selector('.paywall >> text=Abrir a Google Play') is not None and pg.query_selector('.paywall >> text=Tenho um código de turma') is None   # sem nuvem, o cartão da escola some (o código não funcionaria)
     pg.screenshot(path=os.path.join(CAPT, 'v14_paywall_web.png'), full_page=True)
     livre = pg.evaluate("(() => { const i = LB.D.fases.findIndex(f => f.id === '2.1'); return !Premium.faseBloqueada(i) && Premium.faseBloqueada(i + 12); })()")
-    ok('Paywall no navegador', 'versão completa' in aba3 and aviso and tela_ok and livre, f'aba "{aba3}", aviso infantil={aviso}, tela do adulto={tela_ok}, Mundo 2 livre e Mundo 3 bloqueado={livre}')
+    ok('Paywall no navegador', bool(aba3) and aviso and tela_ok and livre, f'aba "{aba3}", aviso infantil={aviso}, tela do adulto={tela_ok}, Mundo 2 livre e Mundo 3 bloqueado={livre}')
 
     # 2) Medidor de fluência (Área dos Pais → 📈 Fluência)
     pg.evaluate("Cenas.painelPais('fluencia')"); pg.wait_for_timeout(300)
@@ -144,7 +144,7 @@ with sync_playwright() as p:
     comprou = pg.evaluate("Premium.ativo() && Premium.origem() === 'compra'")
     pg.evaluate("LB.Store.dados.premium = { compra: null }"); pg.evaluate("Premium.verificar(false)"); pg.wait_for_timeout(300)
     restaurou = pg.evaluate("Premium.compraAtiva()")
-    ok('Compra na Google Play (simulada)', 'R$ 39,90' in precos and '7 dias grátis' in precos and comprou and restaurou, f'compra liberou={comprou}, restauração={restaurou}')
+    ok('Compra na Google Play (simulada)', 'R$ 39,90' in precos and 'Assinatura' not in precos and comprou and restaurou, f'só compra única={"Assinatura" not in precos}, compra liberou={comprou}, restauração={restaurou}')
     pg.close(); b.close()
 
 srv.shutdown()

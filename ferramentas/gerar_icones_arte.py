@@ -97,8 +97,12 @@ def borda_media(arte):
     w = arte.width; f = w // 20; m = Image.new('L', arte.size, 255); ImageDraw.Draw(m).rectangle((f, f, w - f, w - f), fill=0)
     return tuple(int(v) for v in ImageStat.Stat(arte.convert('RGB'), m).mean)
 
+VISIVEL = 0.70   # parte central da arte que o launcher mostra (72 de 108 dp, com folga): os ícones fora do adaptativo usam só ela
+
 def sem_moldura(arte, res, cor, saidas):
     cor = cor or borda_media(arte); hexa = '#%02X%02X%02X' % cor
+    # adaptativo: imagem inteira (o celular corta ~1/3 em volta); demais ícones: só o miolo, para a coruja não ficar pequena
+    w = arte.width; m = int(w * (1 - VISIVEL) / 2); miolo = arte.crop((m, m, w - m, w - m))
     if res != '-':
         for d, k in DENS.items():
             pasta = os.path.join(res, 'mipmap-' + d); os.makedirs(pasta, exist_ok=True)
@@ -106,8 +110,8 @@ def sem_moldura(arte, res, cor, saidas):
             mascarado(arte, t, 'cheio').convert('RGB').save(os.path.join(pasta, 'ic_launcher_background.png'))
             Image.new('RGBA', (t, t), (0, 0, 0, 0)).save(os.path.join(pasta, 'ic_launcher_foreground.png'))
             t = int(48 * k)
-            mascarado(arte, t, 'arredondado').save(os.path.join(pasta, 'ic_launcher.png'))
-            mascarado(arte, t, 'circulo').save(os.path.join(pasta, 'ic_launcher_round.png'))
+            mascarado(miolo, t, 'arredondado').save(os.path.join(pasta, 'ic_launcher.png'))
+            mascarado(miolo, t, 'circulo').save(os.path.join(pasta, 'ic_launcher_round.png'))
         os.makedirs(os.path.join(res, 'values'), exist_ok=True)
         with open(os.path.join(res, 'values', 'ic_launcher_background.xml'), 'w', encoding='utf-8') as f:
             f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">%s</color>\n</resources>\n' % hexa)
@@ -120,13 +124,13 @@ def sem_moldura(arte, res, cor, saidas):
             arq = os.path.join(res, pasta, 'splash.png')
             if not (pasta.startswith('drawable') and os.path.exists(arq)): continue
             sw, sh = Image.open(arq).size; t = int(min(sw, sh) * .62)
-            tela = Image.new('RGBA', (sw, sh), cor + (255,)); tela.alpha_composite(mascarado(arte, t, 'arredondado'), ((sw - t) // 2, (sh - t) // 2))
+            tela = Image.new('RGBA', (sw, sh), cor + (255,)); tela.alpha_composite(mascarado(miolo, t, 'circulo'), ((sw - t) // 2, (sh - t) // 2))
             tela.convert('RGB').save(arq)
     for modo, x in saidas:
         os.makedirs(os.path.dirname(x) or '.', exist_ok=True)
         n = 1024 if modo == '--ios' else (512 if '512' in os.path.basename(x) else 192)
         # loja, iOS e web: quadrado cheio; a loja, o iOS e o Android (ícone "maskable") arredondam sozinhos
-        mascarado(arte, n, 'cheio').convert('RGB').save(x)
+        mascarado(miolo, n, 'cheio').convert('RGB').save(x)
     print('ícones gerados (sem moldura); cor de fundo', hexa)
 
 def main():

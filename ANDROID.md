@@ -56,7 +56,7 @@ Rode o fluxo **App Android** de novo: o artefato passa a trazer também `ler-bri
    Use a faixa "Teste fechado" e convide familiares e professores.
 5. Preencha **Conteúdo do app** (respostas sugeridas em `loja/ficha-play.md`):
    - Política de privacidade: publique `docs/privacidade.html` (por exemplo, no GitHub Pages) e informe o endereço;
-   - Anúncios: **não**; Acesso ao app: **todo o conteúdo disponível sem login** (a versão completa é compra, não login; para os revisores, informe que os Mundos 1 e 2 são grátis e que a compra de teste funciona com uma conta de teste de licença);
+   - Anúncios: **não**; Acesso ao app: **parte restrita** (versão completa): siga `loja/ficha-play.md`, seção "Instruções de acesso para a revisão", com o código de acesso;
    - Público-alvo: **5 anos ou menos** e **6 a 8 anos** → o app entra no **Programa para Famílias**;
    - Segurança dos dados (v1.4): **coleta dados, opcionalmente**. Declare:
      - *Atividade no app → Interações no app*: coletado, **opcional**, para **Análise**, não compartilhado (estatísticas anônimas, só com autorização do adulto);
@@ -138,7 +138,8 @@ Os Mundos 1 e 2 são grátis; do 3 ao 8, a criança vê ⭐ e um convite para ch
 1. **Perfil de pagamentos:** na Play Console, em **Configuração → Perfil de pagamentos**, crie a conta de comerciante (dados bancários e fiscais).
 2. Envie um `.aab` desta versão (1.4 ou mais nova) em qualquer faixa de teste: a Play só libera a criação de produtos depois de receber um app com a biblioteca de faturamento.
 3. **Monetizar → Produtos → Produtos no app → Criar produto**: ID `completo_vitalicio`, nome "Ler Brincando completo", preço sugerido **R$ 39,90**. Ative.
-4. **Monetizar → Produtos → Assinaturas → Criar assinatura**: ID `completo_anual`. Crie o plano básico **anual, com renovação automática** a **R$ 89,90**.
+4. *(Reservado para escolas, desligado desde a v1.4.11: o app só oferece a compra única. O plano `anual` fica inativo na Play até haver parcerias.)*
+   **Monetizar → Produtos → Assinaturas → Criar assinatura**: ID `completo_anual`. Crie o plano básico **anual, com renovação automática** a **R$ 89,90**.
    Adicione uma **oferta** com **teste sem custo de 7 dias** para novos clientes. Ative o plano e a oferta.
 5. **Teste:** em **Configuração → Teste de licença**, inclua os e-mails dos testadores. Eles compram sem cobrança real (cartão "sempre aprovado").
    Instale o app pela faixa de teste (não pelo APK avulso) para a compra funcionar.
