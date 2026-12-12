@@ -19,7 +19,7 @@ Esta pasta, **só em português**: o app ensina a ler em português e o público
 
 **Legendas**
 - **01 · Conheça:** Vem aí o Ler Brincando! 🦉 Um app para crianças de 5 a 7 anos aprenderem a ler pelo som das letras, com a corujinha Lili. Sem anúncios, sem compras e funcionando sem internet. É o nosso projeto educativo, sem fins lucrativos. 💙
-- **02 · Como ensina:** Como a Lili ensina a ler 👇 8 mundos e 93 fases curtas, do som das vogais às regras do português. O método é fônico: a criança liga o som à letra e lê palavras de verdade. E errar faz parte, porque o jogo ajuda sem castigar.
+- **02 · Como ensina:** Como a Lili ensina a ler 👇 8 mundos e 95 fases curtas, do som das vogais às regras do português. O método é fônico: a criança liga o som à letra e lê palavras de verdade. E errar faz parte, porque o jogo ajuda sem castigar.
 - **03 · Feito para a criança:** Para quem cuida: o Ler Brincando não tem anúncios, compras nem rastreadores. O progresso fica só no aparelho, e a Área dos Pais mostra o que a criança já domina.
 - **04 · Lili:** Prazer, Lili! 🦉 Ela fala cada instrução em voz alta (não precisa saber ler para jogar), comemora os acertos e dá uma dica quando a palavra fica difícil.
 - **Em inglês (para contar a história do estúdio lá fora):** Ler Brincando (“learn to read through play”) is our free, ad-free phonics app that helps Brazilian kids aged 5 to 7 learn to read in Portuguese, guided by Lili the owl. 🦉

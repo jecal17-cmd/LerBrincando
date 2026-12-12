@@ -47,7 +47,7 @@ A Lili, coruja que lê: aparece em 9 poses (acena, aponta, comemora, dorme, fala
 
 - Fala com a família (pais e professores) com calma e base pedagógica.
 - Com a criança: carinhosa, elogia o esforço, nunca pune.
-- Concreta: 8 mundos, 93 fases, 363 palavras, 11 historinhas.
+- Concreta: 8 mundos, 95 fases, 363 palavras, 11 historinhas.
 
 ## Não fazer
 

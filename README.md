@@ -1,7 +1,7 @@
 # Ler Brincando
 
 Jogo de alfabetização em português do Brasil, pelo **método fônico**, para crianças de **5 a 7 anos**.
-São 8 mundos, 93 fases, 363 palavras ilustradas, 11 histórias e uma Área dos Pais.
+São 8 mundos, 95 fases, 363 palavras ilustradas, 11 histórias e uma Área dos Pais.
 Funciona no navegador, no celular, offline (PWA) e como app Android e iOS. Não tem anúncios nem rastreadores.
 Os Mundos 1 e 2 são grátis; a versão completa sai pela Google Play ou pela licença da escola. Há medidor de fluência leitora,
 código de turma e painel do professor (`professor.html`).

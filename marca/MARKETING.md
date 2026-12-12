@@ -4,7 +4,7 @@ Um app Bentevi. Identidade visual: `IDENTIDADE-VISUAL.md` (nesta pasta). Textos 
 
 ## 1. Posicionamento
 
-**Para** famílias e professores de crianças de 5 a 7 anos **que** querem ajudar a criança a dar o passo mais importante da alfabetização, **o Ler Brincando** ensina a ligar o som às letras pelo método fônico, com a corujinha Lili. **Diferente** de joguinhos de letras soltas, segue uma sequência pedagógica completa (93 fases em 8 mundos), sem anúncios, sem rastreadores e sem castigo pelo erro.
+**Para** famílias e professores de crianças de 5 a 7 anos **que** querem ajudar a criança a dar o passo mais importante da alfabetização, **o Ler Brincando** ensina a ligar o som às letras pelo método fônico, com a corujinha Lili. **Diferente** de joguinhos de letras soltas, segue uma sequência pedagógica completa (95 fases em 8 mundos), sem anúncios, sem rastreadores e sem castigo pelo erro.
 
 **Frase de uma linha:** Aprender a ler pelo som das letras, com a corujinha Lili.
 
