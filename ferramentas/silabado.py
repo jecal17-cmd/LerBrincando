@@ -185,6 +185,27 @@ def ssml_portador(ipas, j, grafias):
     from xml.sax.saxutils import escape
     return f"<phoneme alphabet='ipa' ph='{escape(ipa_azure(ipa_portador(ipas, j)))}'>{escape(grafias[j].lower())}</phoneme>"
 
+def cortar_por_visemas(x, taxa, visemas):
+    """Corte EXATO da vogal de apoio com os instantes dos fonemas que o Azure informa (eventos de visema do Speech SDK).
+    visemas: [(segundos desde o começo do áudio, id)]; id 0 é silêncio. Em "oˈɾe" vêm: o, ɾ, e → corta logo antes do
+    2º som (a consoante). Funciona onde a energia não ajuda: LH, NH e o R fraco quase não baixam o volume depois da vogal.
+    Devolve None se a sequência não fizer sentido (aí o corte volta a ser pela energia)."""
+    import numpy as np
+    seq = []
+    for t, i in sorted(visemas):
+        if i == 0: continue
+        if seq and seq[-1][1] == i: continue        # mesmo visema repetido = mesmo som
+        seq.append((t, i))
+    if len(seq) < 3: return None                    # vogal de apoio, consoante e vogal da sílaba
+    t0, ini = seq[0][0], seq[1][0]
+    dur = len(x) / taxa
+    if ini - t0 < .03 or ini > dur - .12: return None
+    c = max(0, int((ini - .006) * taxa))            # 6 ms antes: não come o começo do toque do R
+    y = np.asarray(x[c:], dtype='float32').copy()
+    n = min(len(y) // 4, int(taxa * .004))
+    if n > 0: y[:n] *= np.linspace(0, 1, n)
+    return y
+
 def cortar_portador(x, taxa):
     """Corta a vogal de apoio de "oˈɾe": acha o pico da 1ª vogal, o vale da consoante e corta onde a energia começa a
     cair (início da consoante). Devolve o trecho da consoante em diante, ou None se não achar o vale."""

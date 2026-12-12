@@ -17,6 +17,9 @@ on:
       tipos:
         description: 'Tipos de som a regerar, separados por vírgula: palavra, nome, frase, hist, frasejogo, silaba, fonema, silabado (v1.5: silaba,silabado,frase)'
         default: 'palavra,nome,frase,hist,frasejogo'
+      chaves:
+        description: 'Opcional: só estes sons (ex. silabado_milho,silabado_olho) ou "revisar" para os de audio/revisar.txt (deixe vazio para todos os dos tipos)'
+        default: ''
 
 permissions:
   contents: write
@@ -54,6 +57,8 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg espeak-ng
           python -m pip install -q --upgrade pip
           python -m pip install -q numpy soundfile librosa pyloudnorm
+          # Speech SDK: informa onde começa cada fonema (corte exato da vogal de apoio do R fraco, LH e NH)
+          if [ "$MOTOR" = "azure" ]; then python -m pip install -q azure-cognitiveservices-speech; fi
           if [ "$MOTOR" = "kokoro" ]; then python -m pip install -q kokoro; fi
 
       - name: Gera os sons
@@ -62,7 +67,13 @@ jobs:
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
           MOTOR: ${{ inputs.motor }}
           TIPOS: ${{ inputs.tipos }}
-        run: python gerar_audios.py --motor "$MOTOR" --tipos "$TIPOS" --regerar
+          CHAVES: ${{ inputs.chaves }}
+        run: |
+          if [ -n "$CHAVES" ]; then
+            python gerar_audios.py --motor "$MOTOR" --tipos "$TIPOS" --chaves "$CHAVES" --regerar
+          else
+            python gerar_audios.py --motor "$MOTOR" --tipos "$TIPOS" --regerar
+          fi
 
       - name: Confere manifest e licenças
         run: |

@@ -480,6 +480,19 @@ class MotorAzure:
                 429: 'limite do plano atingido (o plano grátis F0 tem cota mensal de caracteres)', 400: 'pedido SSML recusado'}.get(cod)
         return f'HTTP {cod}: {dica}' if cod else f'{type(e).__name__}: {e}'
     def _um(self, texto, rate):
+        ssml = self._ssml(texto, rate)
+        req = urllib.request.Request(self.url, data=ssml, method='POST', headers={
+            'Ocp-Apim-Subscription-Key': self.chave, 'Content-Type': 'application/ssml+xml',
+            'X-Microsoft-OutputFormat': 'audio-24khz-96kbitrate-mono-mp3', 'User-Agent': 'LerBrincando-gerador'})
+        for tent in range(12):
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r: return r.read()
+            except urllib.error.HTTPError as e:
+                # plano gratuito (F0): ~20 pedidos por minuto → espera o tempo pedido pelo Azure e tenta de novo
+                if e.code in (429, 500, 503) and tent < 11:
+                    time.sleep(float(e.headers.get('Retry-After') or 0) or min(60, 5 * (tent + 1))); continue
+                raise
+    def _ssml(self, texto, rate):
         from xml.sax.saxutils import escape
         voz = self.voz
         if texto.startswith('voz:'):  # outra voz só para este som: "voz:pt-BR-ThalitaMultilingualNeural|nhá"
@@ -497,19 +510,42 @@ class MotorAzure:
             corpo = f"<phoneme alphabet='ipa' ph='{escape(ipa)}'>{escape(graf or 'a')}</phoneme>"
         else:
             corpo = escape(texto)
-        ssml = (f"<speak version='1.0' xml:lang='pt-BR'><voice name='{voz}'>"
+        return (f"<speak version='1.0' xml:lang='pt-BR'><voice name='{voz}'>"
                 f"<prosody rate='{rate}'>{corpo}</prosody></voice></speak>").encode('utf-8')
-        req = urllib.request.Request(self.url, data=ssml, method='POST', headers={
-            'Ocp-Apim-Subscription-Key': self.chave, 'Content-Type': 'application/ssml+xml',
-            'X-Microsoft-OutputFormat': 'audio-24khz-96kbitrate-mono-mp3', 'User-Agent': 'LerBrincando-gerador'})
-        for tent in range(12):
-            try:
-                with urllib.request.urlopen(req, timeout=60) as r: return r.read()
-            except urllib.error.HTTPError as e:
-                # plano gratuito (F0): ~20 pedidos por minuto → espera o tempo pedido pelo Azure e tenta de novo
-                if e.code in (429, 500, 503) and tent < 11:
-                    time.sleep(float(e.headers.get('Retry-After') or 0) or min(60, 5 * (tent + 1))); continue
-                raise
+    def sintetizar_visemas(self, pedidos):
+        """Como sintetizar(), mas pelo Speech SDK, que devolve também o instante de cada fonema (eventos de visema).
+        Serve para cortar a vogal de apoio no ponto exato (silabado.cortar_por_visemas). Sem o pacote
+        azure-cognitiveservices-speech devolve {} e o corte volta a ser pela energia."""
+        try:
+            import azure.cognitiveservices.speech as sdk
+        except ImportError:
+            if not getattr(self, '_sem_sdk', False):
+                print('  (sem o pacote azure-cognitiveservices-speech: vogal de apoio cortada pela energia, menos precisa)'); self._sem_sdk = True
+            return {}
+        import numpy as np
+        from concurrent.futures import ThreadPoolExecutor
+        cfg = sdk.SpeechConfig(subscription=self.chave, region=self.regiao)
+        cfg.set_speech_synthesis_output_format(sdk.SpeechSynthesisOutputFormat.Raw24Khz16BitMonoPcm)
+        res = {}
+        def tarefa(p):
+            k, t, r = p
+            for tent in range(8):
+                try:
+                    sint = sdk.SpeechSynthesizer(speech_config=cfg, audio_config=None)   # áudio só na memória
+                    vis = []
+                    sint.viseme_received.connect(lambda e: vis.append((e.audio_offset / 1e7, e.viseme_id)))
+                    rr = sint.speak_ssml_async(self._ssml(t, r).decode('utf-8')).get()
+                    if rr.reason == sdk.ResultReason.SynthesizingAudioCompleted:
+                        x = np.frombuffer(rr.audio_data, dtype='<i2').astype('float32') / 32768
+                        res[k] = (x, 24000, vis); self.ok += 1; return
+                    msg = f'{rr.cancellation_details.reason}: {rr.cancellation_details.error_details}'
+                except Exception as e:
+                    msg = f'{type(e).__name__}: {e}'
+                if any(s in msg for s in ('429', 'oo many', 'hrottl', 'imeout')) and tent < 7:
+                    time.sleep(5 * (tent + 1)); continue
+                self.falhas += 1; self.ultimo_erro = msg; print('  ! falhou (SDK)', k, msg); return
+        with ThreadPoolExecutor(max_workers=2) as ex: list(ex.map(tarefa, pedidos))
+        return res
     def sintetizar(self, pedidos):
         from concurrent.futures import ThreadPoolExecutor
         res = {}
@@ -619,6 +655,7 @@ def principal():
     ap.add_argument('--wikimedia', action='store_true'); ap.add_argument('--qc', action='store_true')
     ap.add_argument('--amostra', action='store_true')
     ap.add_argument('--regerar', action='store_true', help='com --tipos: refaz esses tipos mesmo que já existam (o resto do banco fica)')
+    ap.add_argument('--chaves', default=None, help='só estes sons (chaves separadas por vírgula, ex. silabado_milho), ou "revisar" para os listados em audio/revisar.txt')
     a = ap.parse_args()
     D = ler_dados(); itens = lista_audios(D); PRON = carregar_pronuncias()
     print(f'{len(itens)} itens de áudio necessários.')
@@ -645,6 +682,16 @@ def principal():
             tipos.add(t)
         print('Tipos:', ', '.join(sorted(tipos)))
         itens = [it for it in itens if it['tipo'] in tipos]
+    if a.chaves:
+        if a.chaves.strip().lower() == 'revisar':
+            arq = os.path.join(PASTA, 'revisar.txt')
+            linhas = open(arq, encoding='utf-8').read().splitlines() if os.path.exists(arq) else []
+            pedidas = {l.split()[0] for l in linhas if l.strip() and not l[0].isspace()}
+        else:
+            pedidas = {c.strip() for c in a.chaves.split(',') if c.strip()}
+        itens = [it for it in itens if it['chave'] in pedidas]
+        print(f'Só as chaves pedidas: {len(itens)} sons ({", ".join(it["chave"] for it in itens[:8])}{" ..." if len(itens) > 8 else ""})')
+        if not itens: sys.exit('Nenhuma das chaves pedidas existe na lista de sons (confira --chaves e --tipos).')
     os.makedirs(PASTA, exist_ok=True)
     caminho_man = os.path.join(PASTA, 'manifest.json')
     man = json.load(open(caminho_man, encoding='utf-8')) if os.path.exists(caminho_man) and not a.refazer else {'itens': {}, 'atribuicoes': []}
@@ -666,6 +713,23 @@ def principal():
         # mantém os sons das consoantes feitos por ferramentas/sons_sinteticos.py (escolhidos por escuta; v1.4.9)
         man['itens'] = {k: v for k, v in man['itens'].items() if v.get('origem') == 'sintetico'}
     motor = criar_motor(a.motor, a.voz)
+    corte_apoio = {'visema': 0, 'energia': 0, 'falhou': 0}
+
+    def cortar_apoio(pedidos):
+        """Pede as falas com vogal de apoio ("oˈɾe") e devolve {chave: (trecho sem a vogal, taxa)} ou (None, taxa).
+        1º pelo Speech SDK, que diz onde começa cada fonema (corte exato); se não der, pela queda de energia."""
+        r = motor.sintetizar_visemas(pedidos) if hasattr(motor, 'sintetizar_visemas') else {}
+        faltam = [p for p in pedidos if p[0] not in r]
+        if faltam: r.update(motor.sintetizar(faltam))
+        out = {}
+        for k, (x, taxa, vis) in r.items():
+            y = SIL.cortar_por_visemas(x, taxa, vis) if vis and taxa else None
+            if y is not None: corte_apoio['visema'] += 1
+            else:
+                y = SIL.cortar_portador(aparar_rel(x, taxa), taxa)
+                corte_apoio['energia' if y is not None else 'falhou'] += 1
+            out[k] = (aparar_rel(y, taxa) if y is not None else None, taxa)
+        return out
     if man.get('voz') and man.get('voz') != motor.voz and not a.refazer:
         print(f"Aviso: o banco existente usa a voz {man['voz']}. Use --refazer para trocar tudo pela voz {motor.voz}.")
     t0 = time.time(); revisar = []
@@ -720,11 +784,12 @@ def principal():
             # LH sozinho no começo da fala some ("lha" saía "ia"): fala "aˈʎa" e corta a vogal de apoio (ver silabado.py)
             from xml.sax.saxutils import escape as _esc
             ssml = "ssml:<phoneme alphabet='ipa' ph='" + _esc(SIL.ipa_azure('a' + ipa_s)) + "'>" + _esc(it['texto'].lower()) + '</phoneme>'
-            r = motor.sintetizar([('n', ssml, vn), ('l', ssml, vl)])
-            cortes = {q: SIL.cortar_portador(aparar_rel(r[q][0], r[q][1]), r[q][1]) for q in r}
-            if cortes.get('n') is not None:
-                registrar(k, cortes['n'], r['n'][1], 'azure-apoio', texto='a' + ipa_s)
-                if cortes.get('l') is not None: registrar(k + '_lento', cortes['l'], r['l'][1], 'azure-apoio', texto='a' + ipa_s)
+            cortes = cortar_apoio([('n', ssml, vn), ('l', ssml, vl)])
+            yn, tn_ = cortes.get('n', (None, 0))
+            if yn is not None:
+                registrar(k, yn, tn_, 'azure-apoio', texto='a' + ipa_s)
+                yl, tl_ = cortes.get('l', (None, 0))
+                if yl is not None: registrar(k + '_lento', yl, tl_, 'azure-apoio', texto='a' + ipa_s)
                 continue
         for c in cands:
             r = motor.sintetizar([('n', c, vn), ('l', c, vl)])
@@ -879,7 +944,7 @@ def principal():
                 res.update(res2)
             # sílabas de início fraco (R fraco, LH, NH): faladas com a vogal anterior da palavra e recortadas (ver silabado.py)
             port = [(k, j) for k in res for j in range(len(info[k][1])) if SIL.precisa_portador(info[k][1], j)]
-            rp = motor.sintetizar([(f'{k}#{j}', 'ssml:' + SIL.ssml_portador(info[k][1], j, info[k][0]['silabas']), vn) for k, j in port]) if port else {}
+            rp = cortar_apoio([(f'{k}#{j}', 'ssml:' + SIL.ssml_portador(info[k][1], j, info[k][0]['silabas']), vn) for k, j in port]) if port else {}
             for k, (x, taxa, _) in res.items():
                 it, ipas = info[k]; n = len(it['silabas'])
                 partes = SIL.dividir(aparar_rel(x, taxa), taxa, n)
@@ -890,8 +955,9 @@ def principal():
                 trocadas = []
                 for j in range(n):
                     if f'{k}#{j}' not in rp: continue
-                    xp, tp, _ = rp[f'{k}#{j}']
-                    y = SIL.cortar_portador(aparar_rel(xp, tp), tp) if tp == taxa else None
+                    y, tp = rp[f'{k}#{j}']
+                    if y is not None and tp != taxa:   # SDK em 24 kHz e REST noutra taxa: iguala para emendar
+                        y = np.interp(np.arange(0, len(y), tp / taxa), np.arange(len(y)), y).astype('float32')
                     if y is not None and len(y) > taxa * .12: partes[j] = y; trocadas.append(j)
                     else: revisar.append(f"{k}  (sílaba {j + 1} de início fraco: o recorte com a vogal de apoio falhou; ficou a sílaba da fala pausada)")
                 # a palavra silabada inteira é refeita com os mesmos pedaços (o Junta-Junta toca exatamente o que a criança ouve ao tocar cada sílaba)
@@ -910,6 +976,8 @@ def principal():
                 'Escute em Área dos Pais → Banco de Áudio. Para corrigir, escreva a grafia desejada em\n'
                 'ferramentas/pronuncias.json (ex.: "silaba_ve": "vê") e rode: python gerar_audios.py --tipos silaba,fonema\n\n')
         f.write('\n'.join(revisar) or '(nenhum)')
+    if any(corte_apoio.values()):
+        print(f"Vogal de apoio: {corte_apoio['visema']} cortes pelos fonemas do Azure, {corte_apoio['energia']} pela energia, {corte_apoio['falhou']} falharam")
     print(f'Banco gerado em {time.time() - t0:.0f}s com a voz {motor.voz}. Suspeitos para revisar: {len(revisar)} (veja audio/revisar.txt)')
     falhas = getattr(motor, 'falhas', 0); oks = getattr(motor, 'ok', 0)
     if falhas: print(f'Pedidos que falharam: {falhas} de {falhas + oks}. Último erro: {motor.ultimo_erro}')
