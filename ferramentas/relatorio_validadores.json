@@ -1,6 +1,6 @@
 {
  "geral": "REPROVADO",
- "data": "2026-12-12T22:10:51.453Z",
+ "data": "2026-12-12T23:43:56.428Z",
  "relatorio": [
   {
    "id": "V1",
@@ -14,7 +14,7 @@
    "nome": "Decodificabilidade das fases",
    "status": "APROVADO",
    "detalhes": [],
-   "resumo": "2880 usos de palavras escritas verificados em 4 gerações"
+   "resumo": "2842 usos de palavras escritas verificados em 4 gerações"
   },
   {
    "id": "V3",
@@ -122,7 +122,7 @@
    "nome": "Pares mínimos",
    "status": "APROVADO",
    "detalhes": [],
-   "resumo": "14 pares; P/B, T/D, F/V, C/G, S/Z, X/J"
+   "resumo": "13 pares; P/B, T/D, F/V, C/G, S/Z, X/J"
   },
   {
    "id": "V5",
@@ -164,7 +164,7 @@
    "nome": "Simulação de jogador",
    "status": "APROVADO",
    "detalhes": [],
-   "resumo": "Bot 100%: concluiu 95/95 fases em 95 jogadas. Bot 90%: chegou à fase final (concluiu) em 130 jogadas (rejogando quando < 85%). Bot 50%: 34 andaimes, 4 reduções de dificuldade (nível máx. 2), máx. 4 tentativas por item, parou por domínio < 85% na fase 1.1 com a fase sempre rejogável e revisão oferecida (sem beco sem saída)."
+   "resumo": "Bot 100%: concluiu 95/95 fases em 95 jogadas. Bot 90%: chegou à fase final (concluiu) em 135 jogadas (rejogando quando < 85%). Bot 50%: 34 andaimes, 4 reduções de dificuldade (nível máx. 2), máx. 4 tentativas por item, parou por domínio < 85% na fase 1.1 com a fase sempre rejogável e revisão oferecida (sem beco sem saída)."
   },
   {
    "id": "V11",
@@ -202,7 +202,7 @@
     "ausente: frase_o_fundo_da_li1ngua_bate_la1_at_7240dbdd",
     "ausente: frase_como_em_gato"
    ],
-   "resumo": "1641 necessários · 4363 no manifest"
+   "resumo": "1641 necessários · 4371 no manifest"
   },
   {
    "id": "V12",

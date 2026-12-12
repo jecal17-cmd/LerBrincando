@@ -1,5 +1,5 @@
 Sons a gerar no Banco de Áudio (fluxo: tipos = silabado,frase · chaves = revisar).
-v1.5.1: falas novas do "Eu mostro" (dicas sem letra esticada) e silabados com E/O finais fechados (GA-TO = ga-tô).
+v1.5.2: falas novas do "Eu mostro" (dicas sem letra esticada) e silabados com E/O finais fechados (GA-TO = ga-tô).
 
 frase_esta_e1_a_letra
 frase_o_som_dela_e1

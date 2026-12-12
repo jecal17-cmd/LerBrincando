@@ -1,7 +1,7 @@
 /* Fonte de dados do Ler Brincando (editável). Rode:  node ferramentas/construir_dados.js
    para gerar data.js (JSON) com os campos derivados e verificados. */
 module.exports = {
-  versao: '1.5.1',
+  versao: '1.5.2',
 
   // ------------------------------------------------------------------ MUNDOS
   mundos: [
@@ -122,9 +122,13 @@ module.exports = {
     { id: '8.10', nome: 'Desafio Final do Guardião da Biblioteca', tipo: 'guardiao', n: 10, cfg: { mix: ['frase', 'escrita', 'gemeos', 'leiaEncontre', 'trocaLetra', 'letraPerdida'] } }
   ],
 
+  // Figuras parecidas demais para aparecer juntas como opções na mesma tela (motor.js → opcoesImagem)
+  figurasParecidas: [['PATO', 'PATA'], ['AVE', 'BICO'], ['PICO', 'MONTANHA'], ['CARTA', 'ENVELOPE'], ['NOTA', 'MÚSICA'],
+    ['DIA', 'SOL'], ['MOSQUITO', 'ABELHA']],
+
   // ------------------------------------------------------------------ PARES MÍNIMOS
   pares: [
-    { par: 'P/B', a: 'POTE', b: 'BOTE' }, { par: 'P/B', a: 'PICO', b: 'BICO' }, { par: 'P/B', a: 'PAU', b: 'BAÚ' },
+    { par: 'P/B', a: 'POTE', b: 'BOTE' }, { par: 'P/B', a: 'PICO', b: 'BICO' },
     { par: 'T/D', a: 'TIA', b: 'DIA' }, { par: 'T/D', a: 'GATO', b: 'GADO' },
     { par: 'F/V', a: 'FACA', b: 'VACA' }, { par: 'F/V', a: 'FOTO', b: 'VOTO' }, { par: 'F/V', a: 'FILA', b: 'VILA' },
     { par: 'C/G', a: 'COLA', b: 'GOLA' }, { par: 'C/G', a: 'CALO', b: 'GALO' },
@@ -188,10 +192,10 @@ module.exports = {
   },
   // Exemplos (imagens) mostrados no "Eu mostro" de cada som
   exemplosSom: {
-    A: ['ABELHA', 'AVIÃO', 'ABACAXI'], E: ['ELEFANTE', 'ERVILHA', 'BEBÊ'], I: ['ILHA', 'IGREJA', 'ÍMÃ'], O: ['OVO', 'OVELHA', 'ÓCULOS'],
+    A: ['ABELHA', 'AVIÃO', 'ABACAXI'], E: ['ELEFANTE', 'ERVILHA', 'BEBÊ'], I: ['ILHA', 'IGREJA', 'ÍMÃ'], O: ['OVO', 'OVELHA', 'OLHO'],
     U: ['UVA', 'URSO', 'UNICÓRNIO'], 'Ã': ['MAÇÃ', 'ÍMÃ', 'MAMÃE'],
     F: ['FACA', 'FOCA', 'FOGO'], V: ['VACA', 'VELA', 'VASO'], M: ['MACACO', 'MALA', 'MOTO'], N: ['NAVIO', 'NEVE', 'NUVEM'],
-    L: ['LUA', 'LUVA', 'LEÃO'], S: ['SAPO', 'SOL', 'SINO'], Z: ['ZEBRA', 'ZUMBI'], J: ['JANELA', 'JACARÉ', 'JAVALI'],
+    L: ['LUA', 'LUVA', 'LEÃO'], S: ['SAPO', 'SOL', 'SINO'], Z: ['ZEBRA', 'AZEITONA'], J: ['JANELA', 'JACARÉ', 'JAVALI'],
     X: ['LIXO', 'PEIXE', 'CAIXA'], P: ['PATO', 'PIPA', 'PERA'], B: ['BOLA', 'BOTA', 'BOLO'], T: ['TOMATE', 'TIA', 'TIJOLO'],
     D: ['DADO', 'DEDO', 'DENTE'], C: ['CASA', 'COCO', 'COPO'], G: ['GATO', 'GALO', 'GOTA']
   },
@@ -239,7 +243,7 @@ module.exports = {
       exemplos: ['QUEIJO', 'ESQUILO', 'MOSQUITO', 'PANQUECA', 'QUADRO', 'FOGUETE', 'CARANGUEJO', 'ROSQUINHA', 'PREGUIÇA'], contra: ['CASA', 'GATO'] },
     G_SUAVE: { titulo: 'G com som de J', tags: ['G_SUAVE'], itens: ['escrita', 'leia'], erros: ['GporJ'],
       explica: 'Antes de E e de I, o G faz som de J: GELO, GIRAFA. Antes de A, O e U, faz o som de G: GATO, GOTA.',
-      exemplos: ['GELO', 'GIRAFA', 'GIRASSOL', 'RELÓGIO', 'GÊNIO', 'IGREJA'], contra: ['GATO', 'GOTA', 'GOLA'] },
+      exemplos: ['GELO', 'GIRAFA', 'GIRASSOL', 'RELÓGIO', 'GÊNIO'], contra: ['GATO', 'GOTA', 'GOLA'] },
     H_X: { titulo: 'H mudo e X mágico', tags: ['H', 'X_VARIOS'], itens: ['escrita', 'leia'], erros: ['semH', 'XporCS'],
       explica: 'O H no começo da palavra não faz som nenhum: HOSPITAL, HIPOPÓTAMO. E o X é um mágico: faz xxx em LIXO, faz ks em TÁXI, e ainda tem outros sons!',
       exemplos: ['HOSPITAL', 'HIPOPÓTAMO', 'TÁXI', 'LIXO', 'PEIXE'], contra: ['OSSO', 'OVO'] }
@@ -370,7 +374,7 @@ module.exports = {
       frases: [
         { t: 'O SA-PO PU-LA NA CA-SA DA VO-VÓ.', img: '🐸🏠', lac: { p: 'CASA', s: 1, op: ['SA', 'ZA'] } },
         { t: 'A VO-VÓ NÃO VÊ O SA-PO.', img: '👵🐸' },
-        { t: 'O SA-PO PU-LA NA ME-SA.', img: '🐸🪑', lac: { p: 'SAPO', s: 1, op: ['PO', 'BO'] } },
+        { t: 'O SA-PO PU-LA NA ME-SA.', img: '🐸🍽️', lac: { p: 'SAPO', s: 1, op: ['PO', 'BO'] } },
         { t: 'NA ME-SA, FI-CA A SO-PA.', img: '🍲' },
         { t: 'O-PA! O SA-PO CAI NA SO-PA!', img: '🐸🍲💦', lac: { p: 'SOPA', s: 1, op: ['PA', 'BA'] } },
         { t: 'A VO-VÓ VÊ O SA-PO: — QUE SA-PO MA-LU-CO!', img: '👵😲🐸' },
@@ -387,7 +391,7 @@ module.exports = {
       frases: [
         { t: 'NO AL-TO DO MON-TE MO-RA UM DRA-GÃO.', img: '⛰️🐉', lac: { p: 'MONTE', l: 2, op: ['N', 'M'] } },
         { t: 'O DRA-GÃO SOL-TA FO-GO PE-LO NA-RIZ.', img: '🐉🔥', lac: { p: 'NARIZ', l: 4, op: ['Z', 'S'] } },
-        { t: 'UM DI-A, O DRA-GÃO VÊ U-MA FLOR.', img: '🐉🌸', lac: { p: 'FLOR', l: 1, op: ['L', 'R'] } },
+        { t: 'UM DI-A, O DRA-GÃO VÊ U-MA FLOR.', img: '🐉🌼', lac: { p: 'FLOR', l: 1, op: ['L', 'R'] } },
         { t: 'A FLOR É A-MA-RE-LA E TEM PER-FU-ME.', img: '🌼' },
         { t: 'O DRA-GÃO FA-LA: — QUE FLOR BO-NI-TA!', img: '🐉😍🌼' },
         { t: 'MAS O FO-GO PO-DE SE-CAR A FLOR.', img: '🔥🥀' },
@@ -503,16 +507,16 @@ module.exports = {
       'Você está voando! Cinco seguidas!', 'Cinco! A Lili até deu uma cambalhota!', 'Que concentração! Cinco seguidas!',
       'Cinco acertos: seu esforço está aparecendo!', 'Uma mão inteira de acertos!', 'Cinco seguidas! Que ouvido de ouro!',
       'Você está mandando muito bem: cinco!', 'Cinco! Você escuta com muita atenção!', 'Que sequência incrível: cinco!',
-      'Cinco acertos! Continue nesse ritmo!', 'Cinco! Você está lendo cada vez melhor!', 'Cinco seguidas, que orgulho!'],
+      'Cinco acertos! Continue nesse ritmo!', 'Cinco! Você está aprendendo cada vez mais!', 'Cinco seguidas, que orgulho!'],
     sequencia10: ['Dez seguidas! Isso é incrível!', 'Dez acertos! Você é uma estrela da leitura!', 'Dez! A Lili está dançando de alegria!',
       'Dez seguidas! Todo esse treino valeu a pena!', 'Dez de uma vez! Que dedicação!', 'Uau! Dez acertos seguidos!',
-      'Dez! Você está virando um super leitor!', 'Dez seguidas! Que atenção maravilhosa!', 'As duas mãos cheias de acertos!',
+      'Dez! Você está virando uma estrela das letras!', 'Dez seguidas! Que atenção maravilhosa!', 'As duas mãos cheias de acertos!',
       'Dez! Isso merece uma festa!', 'Dez seguidas! Você não para de crescer!', 'Dez! Cada som no lugar certo!',
       'Que sequência gigante: dez!', 'Dez! Você trabalhou muito bem!', 'Dez acertos! Pode comemorar!'],
     aposErro: ['Você tentou de novo e conseguiu! Isso é de quem não desiste!', 'Errar faz parte. E você conseguiu!',
       'Viu só? Tentando de novo, deu certo!', 'Você escutou de novo e acertou!', 'Que persistência bonita!',
       'Você não desistiu, e olha só!', 'Tentou, pensou e acertou!', 'É assim que a gente aprende: tentando de novo!',
-      'Você corrigiu sozinho o caminho!', 'Muito bem! Você usou a dica direitinho!', 'Que coragem de tentar outra vez!',
+      'Você corrigiu o caminho sem ajuda!', 'Muito bem! Você usou a dica direitinho!', 'Que coragem de tentar outra vez!',
       'Acertou depois de pensar com calma!', 'Isso! Prestou atenção na dica!', 'Você aprendeu com o erro, que demais!',
       'Insistiu e conseguiu! Parabéns!'],
     somNovo: ['Primeira vez com esse som! Que conquista!', 'Você aprendeu um som novo!', 'Um som novo no seu tesouro!',
@@ -527,7 +531,7 @@ module.exports = {
       'Você treinou e ficou craque nesta fase!', 'Perfeito! Seu esforço deu resultado!', 'Que demais! Fase sem nenhum erro!'],
     mundoConcluido: ['Você completou o mundo inteiro!', 'Mundo conquistado! Parabéns!', 'O Guardião ficou impressionado!',
       'Um mundo inteirinho! Que aventura!', 'Você chegou ao fim deste mundo!', 'Viva! Um mundo novo vai se abrir!',
-      'Você é um verdadeiro explorador das letras!', 'Mundo completo! Seu certificado está pronto!',
+      'Que aventura incrível pelas letras!', 'Mundo completo! Seu certificado está pronto!',
       'Que jornada! Mundo concluído!', 'A Lili vai fazer uma festa para você!', 'Mais um mundo no seu mapa!',
       'Você treinou muito e conseguiu!', 'Mundo vencido com esforço e atenção!', 'Que conquista enorme!',
       'Parabéns! O próximo mundo espera por você!']
@@ -577,7 +581,7 @@ module.exports = {
     qualSom: 'Qual figura começa com o som', qualLetra: 'Qual letra faz o som', qualSilaba: 'Toque na sílaba',
     eaPalavra: 'e a palavra', boca: 'A boca fica aberta ou fechada em', escreva: 'Escreva', complete: 'Complete', qualPalavraOuviu: 'Qual palavra você ouviu?',
     bingoMarque: 'Marque', parabensBingo: 'Bingo! Cartela completa!', formaPalavra: 'Que palavra se formou?', leiaQual: 'Leia e toque na figura certa.',
-    ouvirModelo: 'Escute o modelo', qualRimaCom: 'Qual figura rima com', escutePalavra: 'Escute a palavra:', comoFica: 'Agora a frase inteira:', silabaPorSilaba: 'Vamos ler sílaba por sílaba.', avaliacaoObrigado: 'Obrigado!', vamosVer: 'Vamos ver o mapa!', ouvirDeNovo: 'Escute de novo.', faltouPouco: 'Faltou pouquinho!', dicaVem: 'Vou te dar uma dica.', juntosVamos: 'Vamos juntos!', escrevaCopie: 'Olhe o modelo e escreva igual.', fatiasCertas: 'Veja onde cortar.', trancada: 'Esta fase ainda está trancada. Termine a fase anterior primeiro.', bingo: 'Bingo!', perguntaInferencia: 'Pense bem:', reduzindo: 'Vou deixar mais fácil para você.', bomTrabalho: 'Bom trabalho!', moedas: 'Você ganhou moedas!'
+    ouvirModelo: 'Escute o modelo', qualRimaCom: 'Qual figura rima com', escutePalavra: 'Escute a palavra:', comoFica: 'Agora a frase inteira:', silabaPorSilaba: 'Vamos ler sílaba por sílaba.', avaliacaoObrigado: 'Obrigada!', vamosVer: 'Vamos ver o mapa!', ouvirDeNovo: 'Escute de novo.', faltouPouco: 'Faltou pouquinho!', dicaVem: 'Vou te dar uma dica.', juntosVamos: 'Vamos juntos!', escrevaCopie: 'Olhe o modelo e escreva igual.', fatiasCertas: 'Veja onde cortar.', trancada: 'Esta fase ainda está trancada. Termine a fase anterior primeiro.', bingo: 'Bingo!', perguntaInferencia: 'Pense bem:', reduzindo: 'Vou deixar mais fácil para você.', bomTrabalho: 'Bom trabalho!', moedas: 'Você ganhou moedas!'
   },
   // Instruções de cada minijogo (faladas)
   instrucoes: {
@@ -644,15 +648,15 @@ module.exports = {
     { id: 'ouvidoOuro', nome: 'Ouvido de Ouro', emoji: '👂', desc: '20 pares mínimos certos', stat: 'pares', meta: 20 },
     { id: 'contador', nome: 'Contador de Histórias', emoji: '📚', desc: '5 histórias lidas', stat: 'historias', meta: 5 },
     { id: 'persistente', nome: 'Não Desisto!', emoji: '💪', desc: '10 acertos depois de errar', stat: 'aposErro', meta: 10 },
-    { id: 'escritor', nome: 'Escritor Mágico', emoji: '✍️', desc: '10 ditados certos', stat: 'ditados', meta: 10 },
-    { id: 'leitor', nome: 'Olho de Leitor', emoji: '👀', desc: '20 palavras lidas sozinho', stat: 'leituras', meta: 20 },
+    { id: 'escritor', nome: 'Escrita Mágica', emoji: '✍️', desc: '10 ditados certos', stat: 'ditados', meta: 10 },
+    { id: 'leitor', nome: 'Olho de Leitor', emoji: '👀', desc: '20 palavras lidas sem ajuda', stat: 'leituras', meta: 20 },
     { id: 'estrelas', nome: 'Chuva de Estrelas', emoji: '🌟', desc: '10 fases com 3 estrelas', stat: 'tresEstrelas', meta: 10 },
     { id: 'colecionador', nome: 'Colecionador', emoji: '📒', desc: '30 figurinhas no álbum', stat: 'figurinhas', meta: 30 },
     { id: 'voz', nome: 'Voz de Leitor', emoji: '🎤', desc: '10 leituras em voz alta', stat: 'micro', meta: 10 },
     { id: 'tracos', nome: 'Mão Mágica', emoji: '🪄', desc: '10 letras traçadas', stat: 'tracos', meta: 10 },
-    { id: 'mundo1', nome: 'Rei da Ilha', emoji: '🏝️', desc: 'Concluir o Mundo 1', stat: 'mundos', meta: 1 },
+    { id: 'mundo1', nome: 'Conquista da Ilha', emoji: '🏝️', desc: 'Concluir o Mundo 1', stat: 'mundos', meta: 1 },
     { id: 'mundo4', nome: 'Alpinista', emoji: '🏔️', desc: 'Concluir 4 mundos', stat: 'mundos', meta: 4 },
-    { id: 'superLeitor', nome: 'Super Leitor', emoji: '🦸', desc: 'Concluir os 8 mundos', stat: 'mundos', meta: 8 }
+    { id: 'superLeitor', nome: 'Super Leitura', emoji: '🦸', desc: 'Concluir os 8 mundos', stat: 'mundos', meta: 8 }
   ],
   avatares: ['🦊', '🐼', '🐯', '🐸', '🦄', '🐙', '🐵', '🐰', '🐻', '🐨', '🦁', '🐧'],
 
@@ -667,23 +671,22 @@ module.exports = {
   // Notas completas de licença e de publicação: aparecem só na Área técnica
   creditosTecnicos: [
     'Imagens: figuras próprias do Ler Brincando (pasta figuras/). Se faltar alguma, aparece o emoji do sistema do aparelho. O jogo não usa OpenMoji nem Twemoji.',
-    'Vozes do Banco de Áudio: vozes neurais Microsoft (pt-BR Francisca; Thalita nas sílabas com NH) geradas com Azure Speech (sílabas e fonemas) e com a biblioteca livre edge-tts (palavras, frases e histórias), ou Kokoro-82M (Apache-2.0) offline. Sons isolados de S, F, X, M, N, L, V, Z e J: gerados no ElevenLabs (voz Graziella no modelo v3; J em outra voz no modelo v4), plano pago com licença comercial. Para publicar o app numa loja, gere com Azure Speech (--motor azure) ou Kokoro.',
+    'Vozes do Banco de Áudio: vozes neurais Microsoft (pt-BR Francisca; Thalita nas sílabas com NH) geradas com Azure Speech (palavras, sílabas, fonemas, frases e histórias). Sons isolados de S, F, X, M, N, L, V, Z e J: gerados no ElevenLabs (voz Graziella no modelo v3; J em outra voz no modelo v4), plano pago com licença comercial.',
     'Fontes: Andika (SIL International) e Baloo 2, SIL Open Font License 1.1, incluídas no jogo (pasta fontes/).',
-    'Voz alternativa: Piper TTS (Rhasspy/Open Home Foundation, licença MIT) com o modelo pt_BR-faber-medium. Confira a licença do modelo baixado no arquivo .onnx.json/MODEL_CARD e registre aqui.',
-    'Fonemas alternativos (opcional): gravações do Alfabeto Fonético Internacional no Wikimedia Commons — a atribuição de cada arquivo usado aparece no painel do Banco de Áudio (licenças variam por arquivo).',
     'Efeitos sonoros e músicas de fundo: gerados no ElevenLabs (efeitos: eleven_text_to_sound_v3; músicas: eleven_music_v2_5, instrumentais) e escolhidos por escuta; arquivos em sons/. Se um arquivo não carregar, o jogo usa os sons sintetizados (Web Audio API). Confete: canvas.',
     'Compras: Google Play Billing Library (plugin próprio CobrancaPlugin.java). Nuvem opcional (turma e estatísticas anônimas): Supabase, configurada em config.js; esquema e regras de acesso em supabase/esquema.sql.',
     'Personagens, histórias e textos: originais, criados para este jogo.'
   ],
   changelog: [
-    '1.5.1 — Sons mais naturais: P, B, T, D, C e G soam só a consoante (não mais PA-PE-PI-PO-PU). No Eu mostro, as dicas usam o som de verdade no lugar da letra esticada (o E não sai mais como I). Nada de voz esticada quando a Lili fala devagar. Na palavra silabada, o E e o O do fim ficam como se escrevem (GA-TO = ga-tô, LEI-TE = lei-tê).',
+    '1.5.2 — Sons mais naturais: P, B, T, D, C e G soam só a consoante (não mais PA-PE-PI-PO-PU). No Eu mostro, as dicas usam o som de verdade no lugar da letra esticada (o E não sai mais como I). Nada de voz esticada quando a Lili fala devagar. Na palavra silabada, o E e o O do fim ficam como se escrevem (GA-TO = ga-tô, LEI-TE = lei-tê).',
+    '1.5.1 — Revisão do conteúdo: o E e o O das lições de vogais com som fechado, como se fala no Brasil. Figuras parecidas não aparecem mais juntas na mesma tela. Figuras novas para FILA, LIMÃO, BANDEIRA e CALÇA. Elogios e medalhas que servem para meninos e meninas. Par P/B sem PAU e BAÚ, que não soam como par.',
     '1.5.0 — Jogo novo no Mundo 3: Robô dos Sons (o robô fala a palavra som por som e você junta) e Conte os Sons. Memória: as cartas ficam abertas alguns segundos para você guardar onde está cada figura, depois viram. Troca-Troca: centenas de trocas novas e a palavra de partida nunca aparece como resposta. Some-Some sem a palavra NOVO (que não tinha figura). Histórias: a figura da resposta só aparece depois que você responde. A mesma pergunta não volta seguida na fase. Ao tocar numa sílaba, ela soa como naquela palavra. Sílabas sozinhas com E e O fechados, como se fala no Brasil (TO = tô).',
     '1.4.13 — Efeitos sonoros novos (acerto, erro, estrela, moeda, baú, subiu de nível, página, palma e clique) e música de fundo própria para o mapa e para cada um dos 8 mundos, com volume baixo, fusão suave no loop e abaixando quando a voz fala.',
     '1.4.12 — Sons das letras S, F, X, M, N, L, V, Z e J regravados com voz natural (ElevenLabs): o S, o F e o X deixam de soar como chiado de rádio. R, NH, LH e as famílias de sílabas continuam iguais.',
     '1.4.10 — O jogo não usa mais as imagens OpenMoji: todas as figuras são desenhos próprios no estilo da Lili, inclusive 37 figuras novas das histórias e frases (rostos, gestos, sinais, flores, livros, crianças dançando e pintinhos) e o fundo de cada cena. Na história Oi, Ioiô!, o pintinho não aparece mais com a figura do BICO.',
     '1.4.9 — Sons das letras refeitos: S, F e X com sopro limpo; M, N, L e V com som humano em voz feminina; Z e J com vibração da voz (não viram mais S e X); P, B, T, D, C e G pela família de sílabas (PA-PE-PI-PO-PU, CA-CE-CI-CO-CU, GA-GE-GI-GO-GU).',
     '1.4.8 — Abertura nova da Bentevi Apps: o bem-te-vi chega voando, pousa no galho e canta o próprio nome. Um toque pula.',
-    '1.4.7 — Chave fixa de teste para liberar a versão completa neste aparelho sem comprar (só para testes; fica salva e dispensa desinstalar o app).',
+    '1.4.7 — Ajustes internos para os testes da versão completa.',
     '1.4.6 — Medalhas com textos e barra de progresso dentro da caixa. O saldo de moedas no topo diminui na hora quando você compra algo na Lojinha. Área dos Pais e Configurações com botões, listas e barras sem sobreposição.',
     '1.4.5 — Todas as 363 palavras com figuras no estilo da Lili. A Lili sai de dentro da casca do ovo, usa o cachecol no pescoço e os enfeites ficam no lugar certo em cada pose. O tambor do Bate-Palmas voltou para dentro do círculo.',
     '1.4.4 — Mais 144 palavras com figuras novas no estilo da Lili: agora são 240.',

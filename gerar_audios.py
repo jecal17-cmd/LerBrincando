@@ -869,7 +869,7 @@ def principal():
                 x, taxa, _ = motor.sintetizar([('x', 'ipa:' + ipa + '|' + pronunciavel(apoio), vl)])['x']
                 registrar(k, aparar_rel(x, taxa), taxa, 'azure-ipa', {'apoio': apoio}, texto=ipa); continue
         if a.motor == 'azure' and f and f['tipo'] == 'vogal':
-            ipa = {'A': 'ˈa', 'E': 'ˈɛ', 'Ê': 'ˈe', 'É': 'ˈɛ', 'I': 'ˈi', 'O': 'ˈɔ', 'Ô': 'ˈo', 'Ó': 'ˈɔ', 'U': 'ˈu', 'Ã': 'ˈɐ̃'}.get(g)
+            ipa = {'A': 'ˈa', 'E': 'ˈe', 'Ê': 'ˈe', 'É': 'ˈɛ', 'I': 'ˈi', 'O': 'ˈo', 'Ô': 'ˈo', 'Ó': 'ˈɔ', 'U': 'ˈu', 'Ã': 'ˈɐ̃'}.get(g)
             if ipa:
                 x, taxa, _ = motor.sintetizar([('x', 'ipa:' + ipa + '|' + g.lower(), vl)])['x']; xs = aparar_rel(x, taxa)
                 if len(xs) < taxa * 0.5: xs = prolongar(xs, taxa, 650)

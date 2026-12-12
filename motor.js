@@ -74,11 +74,19 @@
     M.nivelApoio = (perfil, tipo) => (perfil && perfil.ajuste && perfil.ajuste[tipo] && perfil.ajuste[tipo].nivel) || 0;
 
     // ------------------------------------------------------------ opções de imagem
+    // grupos de figuras parecidas: só uma de cada grupo aparece entre as opções
+    const GRUPO_FIG = {};
+    (D.figurasParecidas || []).forEach((g, i) => g.forEach((p) => { GRUPO_FIG[p] = i; }));
     function opcoesImagem(certa, candidatos, n, filtro) {
       const vistos = new Set([certa.e]);
+      const grupos = new Set(certa.p in GRUPO_FIG ? [GRUPO_FIG[certa.p]] : []);
       const pool = embaralhar(candidatos.filter((w) => w.p !== certa.p && (!filtro || filtro(w))));
       const ops = [certa];
-      for (const w of pool) { if (ops.length >= n) break; if (vistos.has(w.e)) continue; vistos.add(w.e); ops.push(w); }
+      for (const w of pool) {
+        if (ops.length >= n) break;
+        if (vistos.has(w.e) || grupos.has(GRUPO_FIG[w.p])) continue;
+        vistos.add(w.e); if (w.p in GRUPO_FIG) grupos.add(GRUPO_FIG[w.p]); ops.push(w);
+      }
       return embaralhar(ops).map((w) => ({ id: w.p, img: w.e, falar: S.p(w.p), g: w.ini }));
     }
     M.opcoesImagem = opcoesImagem;

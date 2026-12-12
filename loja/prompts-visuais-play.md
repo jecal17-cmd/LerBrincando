@@ -65,7 +65,7 @@ Baloo 2 800, cor `#24304F`, no espaço de cima, nesta ordem:
 | # | Tela (`loja/capturas/`) | Legenda |
 |---|---|---|
 | 1 | celular-1-inicio | Aprender a ler pelo som das letras |
-| 2 | celular-3-mapa | 8 mundos e 93 fases com a Lili |
+| 2 | celular-3-mapa | 8 mundos e 95 fases com a Lili |
 | 3 | celular-4-leia-e-encontre | Tudo falado: não precisa saber ler |
 | 4 | celular-5-trem-das-silabas | Sílabas viram palavras, brincando |
 | 5 | celular-6-historia | 11 historinhas com leitura acompanhada |
