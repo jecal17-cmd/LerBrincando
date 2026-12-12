@@ -95,7 +95,7 @@ Errar faz parte. Ler também 💛 No Ler Brincando não tem X vermelho nem vidas
 Arquivo: `lb04-mundos-1 a 5 (carrossel)`
 
 ```
-Os 8 mundos da Lili 🗺️ São 93 fases, do primeiro som à primeira história: rimas e sílabas na Ilha dos Sons, vogais, consoantes, palavras, sílabas difíceis, regras do português e, no fim, a Biblioteca Encantada com 11 historinhas. Os mundos 1 e 2 são grátis.
+Os 8 mundos da Lili 🗺️ São 95 fases, do primeiro som à primeira história: rimas e sílabas na Ilha dos Sons, vogais, consoantes, palavras, sílabas difíceis, regras do português e, no fim, a Biblioteca Encantada com 11 historinhas. Os mundos 1 e 2 são grátis.
 
 #alfabetizacao #lerbrincando #educacaoinfantil #metodofonico #benteviapps
 ```

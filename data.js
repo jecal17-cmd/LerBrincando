@@ -1129,6 +1129,36 @@ window.DADOS = {
    "mundo": 8
   }
  ],
+ "figurasParecidas": [
+  [
+   "PATO",
+   "PATA"
+  ],
+  [
+   "AVE",
+   "BICO"
+  ],
+  [
+   "PICO",
+   "MONTANHA"
+  ],
+  [
+   "CARTA",
+   "ENVELOPE"
+  ],
+  [
+   "NOTA",
+   "MÚSICA"
+  ],
+  [
+   "DIA",
+   "SOL"
+  ],
+  [
+   "MOSQUITO",
+   "ABELHA"
+  ]
+ ],
  "pares": [
   {
    "par": "P/B",
@@ -1139,11 +1169,6 @@ window.DADOS = {
    "par": "P/B",
    "a": "PICO",
    "b": "BICO"
-  },
-  {
-   "par": "P/B",
-   "a": "PAU",
-   "b": "BAÚ"
   },
   {
    "par": "T/D",
@@ -1454,7 +1479,7 @@ window.DADOS = {
   "O": [
    "OVO",
    "OVELHA",
-   "ÓCULOS"
+   "OLHO"
   ],
   "U": [
    "UVA",
@@ -1498,7 +1523,7 @@ window.DADOS = {
   ],
   "Z": [
    "ZEBRA",
-   "ZUMBI"
+   "AZEITONA"
   ],
   "J": [
    "JANELA",
@@ -1964,8 +1989,7 @@ window.DADOS = {
     "GIRAFA",
     "GIRASSOL",
     "RELÓGIO",
-    "GÊNIO",
-    "IGREJA"
+    "GÊNIO"
    ],
    "contra": [
     "GATO",
@@ -2485,7 +2509,7 @@ window.DADOS = {
     {
      "t": "O SA-PO PU-LA NA CA-SA DA VO-VÓ.",
      "img": "🐸🏠",
-     "lac": { "p": "CASA", "s": 1, "op": [ "SA", "ZA" ] } }, { "t": "A VO-VÓ NÃO VÊ O SA-PO.", "img": "👵🐸" }, { "t": "O SA-PO PU-LA NA ME-SA.", "img": "🐸🪑", "lac": { "p": "SAPO", "s": 1, "op": [ "PO", "BO" ] } }, { "t": "NA ME-SA, FI-CA A SO-PA.", "img": "🍲" }, { "t": "O-PA! O SA-PO CAI NA SO-PA!", "img": "🐸🍲💦", "lac": { "p": "SOPA", "s": 1, "op": [ "PA", "BA" ] } }, { "t": "A VO-VÓ VÊ O SA-PO: — QUE SA-PO MA-LU-CO!", "img": "👵😲🐸" }, { "t": "O SA-PO PU-LA DA SO-PA E SAI PE-LA JA-NE-LA.", "img": "🐸🪟" }, { "t": "A VO-VÓ FA-LA: — VAI, SA-PO, VAI!", "img": "👵👋🐸", "lac": { "p": "VAI", "l": 0, "op": [ "V", "F" ] } } ], "perguntas": [ { "t": "Onde o sapo caiu?", "op": [ "🍲", "🛁", "🏞️" ], "c": 0 }, { "t": "Quem não viu o sapo no começo?", "op": [ "👵", "🐱", "👦" ], "c": 0 }, { "t": "Como a vovó ficou quando viu o sapo na sopa?", "op": [ "😲", "😴", "😢" ], "c": 0, "inf": true } ] },
+     "lac": { "p": "CASA", "s": 1, "op": [ "SA", "ZA" ] } }, { "t": "A VO-VÓ NÃO VÊ O SA-PO.", "img": "👵🐸" }, { "t": "O SA-PO PU-LA NA ME-SA.", "img": "🐸🍽️", "lac": { "p": "SAPO", "s": 1, "op": [ "PO", "BO" ] } }, { "t": "NA ME-SA, FI-CA A SO-PA.", "img": "🍲" }, { "t": "O-PA! O SA-PO CAI NA SO-PA!", "img": "🐸🍲💦", "lac": { "p": "SOPA", "s": 1, "op": [ "PA", "BA" ] } }, { "t": "A VO-VÓ VÊ O SA-PO: — QUE SA-PO MA-LU-CO!", "img": "👵😲🐸" }, { "t": "O SA-PO PU-LA DA SO-PA E SAI PE-LA JA-NE-LA.", "img": "🐸🪟" }, { "t": "A VO-VÓ FA-LA: — VAI, SA-PO, VAI!", "img": "👵👋🐸", "lac": { "p": "VAI", "l": 0, "op": [ "V", "F" ] } } ], "perguntas": [ { "t": "Onde o sapo caiu?", "op": [ "🍲", "🛁", "🏞️" ], "c": 0 }, { "t": "Quem não viu o sapo no começo?", "op": [ "👵", "🐱", "👦" ], "c": 0 }, { "t": "Como a vovó ficou quando viu o sapo na sopa?", "op": [ "😲", "😴", "😢" ], "c": 0, "inf": true } ] },
   {
    "id": "h6",
    "mundo": 6,
@@ -2499,7 +2523,7 @@ window.DADOS = {
     {
      "t": "NO AL-TO DO MON-TE MO-RA UM DRA-GÃO.",
      "img": "⛰️🐉",
-     "lac": { "p": "MONTE", "l": 2, "op": [ "N", "M" ] } }, { "t": "O DRA-GÃO SOL-TA FO-GO PE-LO NA-RIZ.", "img": "🐉🔥", "lac": { "p": "NARIZ", "l": 4, "op": [ "Z", "S" ] } }, { "t": "UM DI-A, O DRA-GÃO VÊ U-MA FLOR.", "img": "🐉🌸", "lac": { "p": "FLOR", "l": 1, "op": [ "L", "R" ] } }, { "t": "A FLOR É A-MA-RE-LA E TEM PER-FU-ME.", "img": "🌼" }, { "t": "O DRA-GÃO FA-LA: — QUE FLOR BO-NI-TA!", "img": "🐉😍🌼" }, { "t": "MAS O FO-GO PO-DE SE-CAR A FLOR.", "img": "🔥🥀" }, { "t": "EN-TÃO O DRA-GÃO TEM U-MA I-DEI-A.", "img": "🐉💡" }, { "t": "E-LE PE-GA Á-GUA NO BAL-DE.", "img": "🐉🪣💧", "lac": { "p": "BALDE", "s": 1, "op": [ "DE", "TE" ] } }, { "t": "O DRA-GÃO DÁ Á-GUA À FLOR.", "img": "🐉💧🌼" }, { "t": "A FLOR FI-CA LIN-DA E O DRA-GÃO FI-CA CON-TEN-TE.", "img": "🌼🐉😊" } ], "perguntas": [ { "t": "Onde mora o dragão?", "op": [ "⛰️", "🌊", "🏠" ], "c": 0 }, { "t": "O que o dragão deu para a flor?", "op": [ "💧", "🔥", "🍎" ], "c": 0 }, { "t": "Por que o dragão não soltou fogo na flor?", "op": [ "🥀", "🎂", "⚽" ], "c": 0, "inf": true, "explica": "Porque o fogo podia secar a flor." } ] },
+     "lac": { "p": "MONTE", "l": 2, "op": [ "N", "M" ] } }, { "t": "O DRA-GÃO SOL-TA FO-GO PE-LO NA-RIZ.", "img": "🐉🔥", "lac": { "p": "NARIZ", "l": 4, "op": [ "Z", "S" ] } }, { "t": "UM DI-A, O DRA-GÃO VÊ U-MA FLOR.", "img": "🐉🌼", "lac": { "p": "FLOR", "l": 1, "op": [ "L", "R" ] } }, { "t": "A FLOR É A-MA-RE-LA E TEM PER-FU-ME.", "img": "🌼" }, { "t": "O DRA-GÃO FA-LA: — QUE FLOR BO-NI-TA!", "img": "🐉😍🌼" }, { "t": "MAS O FO-GO PO-DE SE-CAR A FLOR.", "img": "🔥🥀" }, { "t": "EN-TÃO O DRA-GÃO TEM U-MA I-DEI-A.", "img": "🐉💡" }, { "t": "E-LE PE-GA Á-GUA NO BAL-DE.", "img": "🐉🪣💧", "lac": { "p": "BALDE", "s": 1, "op": [ "DE", "TE" ] } }, { "t": "O DRA-GÃO DÁ Á-GUA À FLOR.", "img": "🐉💧🌼" }, { "t": "A FLOR FI-CA LIN-DA E O DRA-GÃO FI-CA CON-TEN-TE.", "img": "🌼🐉😊" } ], "perguntas": [ { "t": "Onde mora o dragão?", "op": [ "⛰️", "🌊", "🏠" ], "c": 0 }, { "t": "O que o dragão deu para a flor?", "op": [ "💧", "🔥", "🍎" ], "c": 0 }, { "t": "Por que o dragão não soltou fogo na flor?", "op": [ "🥀", "🎂", "⚽" ], "c": 0, "inf": true, "explica": "Porque o fogo podia secar a flor." } ] },
   {
    "id": "h7",
    "mundo": 7,
@@ -2633,7 +2657,7 @@ window.DADOS = {
    "Cinco! Você escuta com muita atenção!",
    "Que sequência incrível: cinco!",
    "Cinco acertos! Continue nesse ritmo!",
-   "Cinco! Você está lendo cada vez melhor!",
+   "Cinco! Você está aprendendo cada vez mais!",
    "Cinco seguidas, que orgulho!"
   ],
   "sequencia10": [
@@ -2643,7 +2667,7 @@ window.DADOS = {
    "Dez seguidas! Todo esse treino valeu a pena!",
    "Dez de uma vez! Que dedicação!",
    "Uau! Dez acertos seguidos!",
-   "Dez! Você está virando um super leitor!",
+   "Dez! Você está virando uma estrela das letras!",
    "Dez seguidas! Que atenção maravilhosa!",
    "As duas mãos cheias de acertos!",
    "Dez! Isso merece uma festa!",
@@ -2662,7 +2686,7 @@ window.DADOS = {
    "Você não desistiu, e olha só!",
    "Tentou, pensou e acertou!",
    "É assim que a gente aprende: tentando de novo!",
-   "Você corrigiu sozinho o caminho!",
+   "Você corrigiu o caminho sem ajuda!",
    "Muito bem! Você usou a dica direitinho!",
    "Que coragem de tentar outra vez!",
    "Acertou depois de pensar com calma!",
@@ -2711,7 +2735,7 @@ window.DADOS = {
    "Um mundo inteirinho! Que aventura!",
    "Você chegou ao fim deste mundo!",
    "Viva! Um mundo novo vai se abrir!",
-   "Você é um verdadeiro explorador das letras!",
+   "Que aventura incrível pelas letras!",
    "Mundo completo! Seu certificado está pronto!",
    "Que jornada! Mundo concluído!",
    "A Lili vai fazer uma festa para você!",
@@ -2865,7 +2889,7 @@ window.DADOS = {
   "escutePalavra": "Escute a palavra:",
   "comoFica": "Agora a frase inteira:",
   "silabaPorSilaba": "Vamos ler sílaba por sílaba.",
-  "avaliacaoObrigado": "Obrigado!",
+  "avaliacaoObrigado": "Obrigada!",
   "vamosVer": "Vamos ver o mapa!",
   "ouvirDeNovo": "Escute de novo.",
   "faltouPouco": "Faltou pouquinho!",
@@ -3101,7 +3125,7 @@ window.DADOS = {
   },
   {
    "id": "escritor",
-   "nome": "Escritor Mágico",
+   "nome": "Escrita Mágica",
    "emoji": "✍️",
    "desc": "10 ditados certos",
    "stat": "ditados",
@@ -3111,7 +3135,7 @@ window.DADOS = {
    "id": "leitor",
    "nome": "Olho de Leitor",
    "emoji": "👀",
-   "desc": "20 palavras lidas sozinho",
+   "desc": "20 palavras lidas sem ajuda",
    "stat": "leituras",
    "meta": 20
   },
@@ -3149,7 +3173,7 @@ window.DADOS = {
   },
   {
    "id": "mundo1",
-   "nome": "Rei da Ilha",
+   "nome": "Conquista da Ilha",
    "emoji": "🏝️",
    "desc": "Concluir o Mundo 1",
    "stat": "mundos",
@@ -3165,7 +3189,7 @@ window.DADOS = {
   },
   {
    "id": "superLeitor",
-   "nome": "Super Leitor",
+   "nome": "Super Leitura",
    "emoji": "🦸",
    "desc": "Concluir os 8 mundos",
    "stat": "mundos",
@@ -3195,10 +3219,8 @@ window.DADOS = {
  ],
  "creditosTecnicos": [
   "Imagens: figuras próprias do Ler Brincando (pasta figuras/). Se faltar alguma, aparece o emoji do sistema do aparelho. O jogo não usa OpenMoji nem Twemoji.",
-  "Vozes do Banco de Áudio: vozes neurais Microsoft (pt-BR Francisca; Thalita nas sílabas com NH) geradas com Azure Speech (sílabas e fonemas) e com a biblioteca livre edge-tts (palavras, frases e histórias), ou Kokoro-82M (Apache-2.0) offline. Sons isolados de S, F, X, M, N, L, V, Z e J: gerados no ElevenLabs (voz Graziella no modelo v3; J em outra voz no modelo v4), plano pago com licença comercial. Para publicar o app numa loja, gere com Azure Speech (--motor azure) ou Kokoro.",
+  "Vozes do Banco de Áudio: vozes neurais Microsoft (pt-BR Francisca; Thalita nas sílabas com NH) geradas com Azure Speech (palavras, sílabas, fonemas, frases e histórias). Sons isolados de S, F, X, M, N, L, V, Z e J: gerados no ElevenLabs (voz Graziella no modelo v3; J em outra voz no modelo v4), plano pago com licença comercial.",
   "Fontes: Andika (SIL International) e Baloo 2, SIL Open Font License 1.1, incluídas no jogo (pasta fontes/).",
-  "Voz alternativa: Piper TTS (Rhasspy/Open Home Foundation, licença MIT) com o modelo pt_BR-faber-medium. Confira a licença do modelo baixado no arquivo .onnx.json/MODEL_CARD e registre aqui.",
-  "Fonemas alternativos (opcional): gravações do Alfabeto Fonético Internacional no Wikimedia Commons — a atribuição de cada arquivo usado aparece no painel do Banco de Áudio (licenças variam por arquivo).",
   "Efeitos sonoros e músicas de fundo: gerados no ElevenLabs (efeitos: eleven_text_to_sound_v3; músicas: eleven_music_v2_5, instrumentais) e escolhidos por escuta; arquivos em sons/. Se um arquivo não carregar, o jogo usa os sons sintetizados (Web Audio API). Confete: canvas.",
   "Compras: Google Play Billing Library (plugin próprio CobrancaPlugin.java). Nuvem opcional (turma e estatísticas anônimas): Supabase, configurada em config.js; esquema e regras de acesso em supabase/esquema.sql.",
   "Personagens, histórias e textos: originais, criados para este jogo."
@@ -3210,7 +3232,7 @@ window.DADOS = {
   "1.4.10 — O jogo não usa mais as imagens OpenMoji: todas as figuras são desenhos próprios no estilo da Lili, inclusive 37 figuras novas das histórias e frases (rostos, gestos, sinais, flores, livros, crianças dançando e pintinhos) e o fundo de cada cena. Na história Oi, Ioiô!, o pintinho não aparece mais com a figura do BICO.",
   "1.4.9 — Sons das letras refeitos: S, F e X com sopro limpo; M, N, L e V com som humano em voz feminina; Z e J com vibração da voz (não viram mais S e X); P, B, T, D, C e G pela família de sílabas (PA-PE-PI-PO-PU, CA-CE-CI-CO-CU, GA-GE-GI-GO-GU).",
   "1.4.8 — Abertura nova da Bentevi Apps: o bem-te-vi chega voando, pousa no galho e canta o próprio nome. Um toque pula.",
-  "1.4.7 — Chave fixa de teste para liberar a versão completa neste aparelho sem comprar (só para testes; fica salva e dispensa desinstalar o app).",
+  "1.4.7 — Ajustes internos para os testes da versão completa.",
   "1.4.6 — Medalhas com textos e barra de progresso dentro da caixa. O saldo de moedas no topo diminui na hora quando você compra algo na Lojinha. Área dos Pais e Configurações com botões, listas e barras sem sobreposição.",
   "1.4.5 — Todas as 363 palavras com figuras no estilo da Lili. A Lili sai de dentro da casca do ovo, usa o cachecol no pescoço e os enfeites ficam no lugar certo em cada pose. O tambor do Bate-Palmas voltou para dentro do círculo.",
   "1.4.4 — Mais 144 palavras com figuras novas no estilo da Lili: agora são 240.",
@@ -3492,8 +3514,8 @@ window.DADOS = {
   { "p": "SETA", "s": [ "SE", "TA" ], "e": "➡️", "cod": "27A1", "g": [ "S", "E", "T", "A" ], "padrao": [ "CV" ], "faseMin": 39, "mundo": 4, "rima": "ETA", "ini": "S", "rimas": [ "BORBOLETA", "CANETA", "BICICLETA", "PLANETA", "COMETA" ], "parMinimo": null },
   { "p": "POTE", "s": [ "PO", "TE" ], "e": "🫙", "cod": "1FAD9", "g": [ "P", "O", "T", "E" ], "padrao": [ "CV" ], "faseMin": 39, "mundo": 4, "rima": "OTE", "ini": "P", "rimas": [ "BOTE" ], "parMinimo": { "par": "P/B", "com": "BOTE" } },
   { "p": "BOTE", "s": [ "BO", "TE" ], "e": "🛶", "cod": "1F6F6", "g": [ "B", "O", "T", "E" ], "padrao": [ "CV" ], "faseMin": 39, "mundo": 4, "rima": "OTE", "ini": "B", "rimas": [ "POTE" ], "parMinimo": { "par": "P/B", "com": "POTE" } },
-  { "p": "PAU", "s": [ "PAU" ], "e": "🪵", "cod": "1FAB5", "g": [ "P", "A", "U" ], "padrao": [ "CV" ], "faseMin": 37, "mundo": 4, "rima": "AU", "ini": "P", "rimas": [], "parMinimo": { "par": "P/B", "com": "BAÚ" } },
-  { "p": "BAÚ", "s": [ "BA", "Ú" ], "e": "🧰", "cod": "1F9F0", "g": [ "B", "A", "U" ], "padrao": [ "CV" ], "faseMin": 38, "mundo": 4, "rima": "U", "ini": "B", "rimas": [ "PERU", "CANGURU" ], "parMinimo": { "par": "P/B", "com": "PAU" } },
+  { "p": "PAU", "s": [ "PAU" ], "e": "🪵", "cod": "1FAB5", "g": [ "P", "A", "U" ], "padrao": [ "CV" ], "faseMin": 37, "mundo": 4, "rima": "AU", "ini": "P", "rimas": [], "parMinimo": null },
+  { "p": "BAÚ", "s": [ "BA", "Ú" ], "e": "🧰", "cod": "1F9F0", "g": [ "B", "A", "U" ], "padrao": [ "CV" ], "faseMin": 38, "mundo": 4, "rima": "U", "ini": "B", "rimas": [ "PERU", "CANGURU" ], "parMinimo": null },
   { "p": "PATA", "s": [ "PA", "TA" ], "e": "🐾", "cod": "1F43E", "g": [ "P", "A", "T" ], "padrao": [ "CV" ], "faseMin": 39, "mundo": 4, "rima": "ATA", "ini": "P", "rimas": [ "BARATA", "BATATA" ], "parMinimo": null },
   { "p": "CARRO", "s": [ "CAR", "RO" ], "e": "🚗", "cod": "1F697", "g": [ "RR", "C", "A", "O" ], "padrao": [ "dígrafo" ], "faseMin": 75, "mundo": 7, "rima": "ARRO", "ini": "C", "rimas": [], "parMinimo": null },
   { "p": "MOTO", "s": [ "MO", "TO" ], "e": "🏍️", "cod": "1F3CD", "g": [ "M", "O", "T" ], "padrao": [ "CV" ], "faseMin": 39, "mundo": 4, "rima": "OTO", "ini": "M", "rimas": [ "FOTO", "VOTO" ], "parMinimo": null },
@@ -3641,5 +3663,5 @@ window.DADOS = {
   "H": 79,
   "X_VARIOS": 79
  },
- "geradoEm": "2026-12-12T19:04:17.230Z"
+ "geradoEm": "2026-12-12T22:36:32.308Z"
 };

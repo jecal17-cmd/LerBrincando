@@ -57,7 +57,7 @@
 
 Jogo web completo para crianças de **5 a 7 anos** que já conhecem o nome e a forma das letras, mas ainda não ligam **som → letra** dentro das palavras. Usa o **método fônico sistemático e explícito** com **consciência fonológica** (sem método global e sem adivinhar pela imagem).
 
-**Números desta versão:** 8 mundos · **93 fases** · **363 palavras** ilustradas (separação silábica manual) · **11 histórias** (1 oral + 10 decodificáveis) · **17 minijogos** da lista + 11 variações (lição explícita, regra, palavras mágicas etc.) · **15 a 20 elogios** por categoria (8 categorias) · Área dos Pais · autoteste V1–V12 · PWA offline.
+**Números desta versão:** 8 mundos · **95 fases** · **363 palavras** ilustradas (separação silábica manual) · **11 histórias** (1 oral + 10 decodificáveis) · **17 minijogos** da lista + 11 variações (lição explícita, regra, palavras mágicas etc.) · **15 a 20 elogios** por categoria (8 categorias) · Área dos Pais · autoteste V1–V12 · PWA offline.
 
 ---
 
@@ -448,9 +448,9 @@ Gerado por `node ferramentas/testar.js`. **Resultado geral: APROVADO.**
 | V5 | Imagens | **APROVADO** | 363 palavras com figura própria; 0 emojis repetidos |
 | V6 | Banco de elogios | **APROVADO** | acerto: 20 · sequencia3: 15 · sequencia5: 15 · sequencia10: 15 · aposErro: 15 · somNovo: 15 · fasePerfeita: 15 · mundoConcluido: 15 |
 | V7 | Distratores | **APROVADO** | 2838 itens de escolha verificados |
-| V8 | Volume de conteúdo | **APROVADO** | 363 palavras · 93 fases · 11 histórias · 17/17 minijogos da lista (+ somFinal, juntar, tirar, trocar, historia, licao, abertoFechado, nomeSom, regra, somS, freq, escrita, guardiao) |
+| V8 | Volume de conteúdo | **APROVADO** | 363 palavras · 95 fases · 11 histórias · 17/17 minijogos da lista (+ somFinal, juntar, tirar, trocar, historia, licao, abertoFechado, nomeSom, regra, somS, freq, escrita, guardiao) |
 | V9 | Sequência | **APROVADO** | ordem de ensino: A@2.1 E@2.2 I@2.3 O@2.4 U@2.5 Ã@2.8 F@3.1 V@3.2 M@3.3 N@3.4 L@3.6 S@3.7 Z@3.7 J@3.8 X@3.8 P@4.1 B@4.2 T@4.3 D@4.4 C@4.5 G@4.6 S_Z@5.1 FREQ@5.6 R_FRACO@6.1 CODA_S@6.2 CODA_Z@6.2 CODA_R@6.3 CODA_L@6.4 NASAL@6.5 ÃO@6.6 CCV@6.7 CH@7.1 LH@7.2 NH@7.2 R_FORTE@7.3 RR@7.3 Ç@7.4 C_SUAVE@7.4 SS@7.4 QU@7.5 GU@7.5 G_SUAVE@7.6 H@7.7 X_VARIOS@7.7 |
-| V10 | Simulação de jogador | **APROVADO** | Bot 100%: concluiu 93/93 fases em 93 jogadas. Bot 90%: chegou à fase final (concluiu) em cerca de 130 jogadas (rejogando quando < 85%). Bot 50%: 34 andaimes, 4 reduções de dificuldade (nível máx. 2), máx. 4 tentativas por item, parou por domínio < 85% na fase 1.1 com a fase sempre rejogável e revisão oferecida (sem beco sem saída). |
+| V10 | Simulação de jogador | **APROVADO** | Bot 100%: concluiu 95/95 fases em 95 jogadas. Bot 90%: chegou à fase final (concluiu) em cerca de 130 jogadas (rejogando quando < 85%). Bot 50%: 34 andaimes, 4 reduções de dificuldade (nível máx. 2), máx. 4 tentativas por item, parou por domínio < 85% na fase 1.1 com a fase sempre rejogável e revisão oferecida (sem beco sem saída). |
 | V11 | Cobertura do Banco de Áudio | **APROVADO** | 1623 necessários · 2655 no manifest |
 | V12 | Tempos do karaokê | **APROVADO** | Tempos de palavras e sílabas em ordem e dentro da duração de cada áudio. |
 

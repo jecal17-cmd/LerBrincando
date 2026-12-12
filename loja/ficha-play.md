@@ -14,7 +14,7 @@ Textos e respostas prontos para colar na Play Console. Os limites de caracteres 
 ```
 O Ler Brincando ajuda crianças de 5 a 7 anos a darem o passo mais importante da alfabetização: ligar o SOM às letras para ler palavras de verdade.
 
-Com a corujinha Lili, a criança atravessa 8 mundos — da Ilha dos Sons à Biblioteca Encantada — em 93 fases curtas e divertidas, sempre com instruções faladas. Não é preciso saber ler para jogar.
+Com a corujinha Lili, a criança atravessa 8 mundos — da Ilha dos Sons à Biblioteca Encantada — em 95 fases curtas e divertidas, sempre com instruções faladas. Não é preciso saber ler para jogar.
 
 COMO ENSINA
 • Método fônico sistemático e explícito, com consciência fonológica: rimas, sílabas, som inicial e final, juntar e separar sons.
