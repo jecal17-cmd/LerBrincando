@@ -227,7 +227,7 @@
     };
     // ROBÔ DOS SONS (consciência fonêmica): palavras feitas só de vogais e consoantes contínuas (M, F, L, S, V, Z, J, X, N...),
     // cujos sons dá para falar separados sem distorcer. w.fon = sons da palavra, como ela é falada (CASA → C não entra;
-    // MALA → M A L A; MOLE → M Ó L I; S entre vogais → Z). Calculado em ferramentas/construir_dados.js.
+    // MALA → M A L A; MOLE → M Ó L Ê; S entre vogais → Z). Calculado em ferramentas/construir_dados.js.
     //   juntar: o robô fala som por som ("mmm… aaa… lll… aaa") e a criança escolhe a figura (síntese fonêmica);
     //   contar: a criança ouve a palavra e toca o tambor uma vez para cada som (segmentação fonêmica).
     G.sons = (f, ctx, o = {}) => {

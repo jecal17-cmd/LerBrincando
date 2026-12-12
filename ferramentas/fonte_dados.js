@@ -1,7 +1,7 @@
 /* Fonte de dados do Ler Brincando (editável). Rode:  node ferramentas/construir_dados.js
    para gerar data.js (JSON) com os campos derivados e verificados. */
 module.exports = {
-  versao: '1.5.0',
+  versao: '1.5.1',
 
   // ------------------------------------------------------------------ MUNDOS
   mundos: [
@@ -161,28 +161,30 @@ module.exports = {
     P: { tipo: 'oclusiva', apoio: 'PA' }, B: { tipo: 'oclusiva', apoio: 'BA' }, T: { tipo: 'oclusiva', apoio: 'TA' },
     D: { tipo: 'oclusiva', apoio: 'DA' }, C: { tipo: 'oclusiva', apoio: 'CA' }, G: { tipo: 'oclusiva', apoio: 'GA' }
   },
+  // {X} = o som X do Banco de Áudio (fonema_*) tocado no meio da dica. Nada de letra esticada no texto ("aaa", "êee",
+  // "mmm"): a voz lia como vogal arrastada/robótica e o "êee" saía "ê-i-i". Cada pedaço de texto vira uma fala do banco.
   dicasFonema: {
-    A: 'Abra bem a boca, como quem vai morder uma maçã: aaa!',
-    E: 'Sorria um pouquinho e fale: êee. Abrindo mais a boca, vira É, como em CAFÉ.',
-    I: 'Faça um sorriso bem grande: iii!',
-    O: 'Faça a boca redondinha: ôoo. Abrindo mais, vira Ó, como em VOVÓ.',
-    U: 'Faça biquinho, como quem vai mandar um beijo: uuu!',
-    'Ã': 'O Ã sai também pelo nariz! Tampe o nariz e sinta: ã.',
-    F: 'Encoste os dentes de cima no lábio de baixo e sopre um ventinho: fff.',
-    V: 'Igual ao F, mas com a garganta vibrando: vvv. Põe a mão no pescoço!',
-    M: 'Feche os lábios e cantarole, como quando a comida está gostosa: mmm.',
-    N: 'Encoste a língua atrás dos dentes de cima e cantarole: nnn.',
-    L: 'Encoste a pontinha da língua atrás dos dentes de cima: lll.',
-    S: 'Dentes quase fechados, sopre como uma cobrinha: sss.',
-    Z: 'Como o S, mas com a garganta vibrando, igual a uma abelha: zzz.',
-    J: 'Faça biquinho e vibre a garganta: jjj.',
-    X: 'Faça biquinho e peça silêncio: xxx.',
-    P: 'Feche os lábios e solte um soprinho, sem vibrar a garganta: PA!',
-    B: 'Feche os lábios e solte com a garganta vibrando: BA! Põe a mão no pescoço.',
-    T: 'A ponta da língua bate atrás dos dentes e solta um soprinho: TA!',
-    D: 'A língua bate atrás dos dentes, com a garganta vibrando: DA!',
-    C: 'O fundo da língua bate lá atrás, sem vibrar: CA, como em CASA.',
-    G: 'O fundo da língua bate lá atrás, com a garganta vibrando: GA, como em GATO.'
+    A: 'Abra bem a boca, como quem vai morder uma maçã: {A}',
+    E: 'Sorria um pouquinho e fale: {Ê}. Abrindo mais a boca, vira: {É}, como em CAFÉ.',
+    I: 'Faça um sorriso bem grande: {I}',
+    O: 'Faça a boca redondinha: {Ô}. Abrindo mais, vira: {Ó}, como em VOVÓ.',
+    U: 'Faça biquinho, como quem vai mandar um beijo: {U}',
+    'Ã': 'Esse som sai também pelo nariz! Tampe o nariz e sinta: {Ã}',
+    F: 'Encoste os dentes de cima no lábio de baixo e sopre um ventinho: {F}',
+    V: 'Igual ao F, mas com a garganta vibrando. Põe a mão no pescoço: {V}',
+    M: 'Feche os lábios e cantarole, como quando a comida está gostosa: {M}',
+    N: 'Encoste a língua atrás dos dentes de cima e cantarole: {N}',
+    L: 'Encoste a pontinha da língua atrás dos dentes de cima: {L}',
+    S: 'Dentes quase fechados, sopre como uma cobrinha: {S}',
+    Z: 'Como o S, mas com a garganta vibrando, igual a uma abelha: {Z}',
+    J: 'Faça biquinho e vibre a garganta: {J}',
+    X: 'Faça biquinho e peça silêncio: {X}',
+    P: 'Feche os lábios e solte um soprinho, sem vibrar a garganta: {P}',
+    B: 'Feche os lábios e solte com a garganta vibrando. Põe a mão no pescoço: {B}',
+    T: 'A ponta da língua bate atrás dos dentes e solta um soprinho: {T}',
+    D: 'A língua bate atrás dos dentes, com a garganta vibrando: {D}',
+    C: 'O fundo da língua bate lá atrás, sem vibrar: {C}, como em CASA.',
+    G: 'O fundo da língua bate lá atrás, com a garganta vibrando: {G}, como em GATO.'
   },
   // Exemplos (imagens) mostrados no "Eu mostro" de cada som
   exemplosSom: {
@@ -547,7 +549,7 @@ module.exports = {
     escolhaPerfil: 'Toque na sua figura para começar.',
     mapa: 'Escolha uma fase no mapa. Toque na bolinha que está brilhando.',
     euMostro: 'Eu mostro!', fazemosJuntos: 'Agora vamos fazer juntos!', agoraVoce: 'Agora é você!',
-    nomeLetra: 'O nome desta letra é', masSom: 'mas o som que ela faz é', escuteSom: 'Escute o som:',
+    nomeLetra: 'O nome desta letra é', masSom: 'mas o som que ela faz é', estaLetra: 'Esta é a letra', somDela: 'O som dela é', somDelaTil: 'com um chapeuzinho, o til. O som dela é', escuteSom: 'Escute o som:',
     exemplos: 'Escute palavras com esse som:', traceLetra: 'Agora trace a letra com o dedo, seguindo as setas.',
     toqueAqui: 'É esta aqui. Toque nela.', tenteNovo: 'Quase! Vamos tentar de novo?', escuteDevagar: 'Escute de novo, bem devagar.',
     jogoJuntoToque: 'Vamos juntos: toque na que está brilhando.',
@@ -674,6 +676,7 @@ module.exports = {
     'Personagens, histórias e textos: originais, criados para este jogo.'
   ],
   changelog: [
+    '1.5.1 — Sons mais naturais: P, B, T, D, C e G soam só a consoante (não mais PA-PE-PI-PO-PU). No Eu mostro, as dicas usam o som de verdade no lugar da letra esticada (o E não sai mais como I). Nada de voz esticada quando a Lili fala devagar. Na palavra silabada, o E e o O do fim ficam como se escrevem (GA-TO = ga-tô, LEI-TE = lei-tê).',
     '1.5.0 — Jogo novo no Mundo 3: Robô dos Sons (o robô fala a palavra som por som e você junta) e Conte os Sons. Memória: as cartas ficam abertas alguns segundos para você guardar onde está cada figura, depois viram. Troca-Troca: centenas de trocas novas e a palavra de partida nunca aparece como resposta. Some-Some sem a palavra NOVO (que não tinha figura). Histórias: a figura da resposta só aparece depois que você responde. A mesma pergunta não volta seguida na fase. Ao tocar numa sílaba, ela soa como naquela palavra. Sílabas sozinhas com E e O fechados, como se fala no Brasil (TO = tô).',
     '1.4.13 — Efeitos sonoros novos (acerto, erro, estrela, moeda, baú, subiu de nível, página, palma e clique) e música de fundo própria para o mapa e para cada um dos 8 mundos, com volume baixo, fusão suave no loop e abaixando quando a voz fala.',
     '1.4.12 — Sons das letras S, F, X, M, N, L, V, Z e J regravados com voz natural (ElevenLabs): o S, o F e o X deixam de soar como chiado de rádio. R, NH, LH e as famílias de sílabas continuam iguais.',

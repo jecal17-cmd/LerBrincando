@@ -28,7 +28,7 @@ const palavras = linhas.map((l) => {
 });
 // 2b) Sons (fonemas) da palavra, para o Robô dos Sons. Só palavras de vogais e consoantes CONTÍNUAS (sons que dá para
 //     esticar sem distorcer: mmm, sss, fff...) em sílabas simples. O som segue a fala do Brasil: S entre vogais = Z,
-//     vogal final átona E → I e O → U (MOLE = M-Ó-L-I), pretônicas fechadas; E/O tônicos sem acento vêm da tabela
+//     E e O da sílaba final fechados como se escrevem (MOLE = M-Ó-L-Ê; decisão de 12/12/2026), pretônicas fechadas; E/O tônicos sem acento vêm da tabela
 //     ferramentas/pronuncia_palavras.json (sem a informação, a palavra fica de fora).
 const PRON = JSON.parse(fs.readFileSync(path.join(__dirname, 'pronuncia_palavras.json'), 'utf8'));
 const CONT = { F: 'F', V: 'V', M: 'M', N: 'N', L: 'L', S: 'S', Z: 'Z', J: 'J', X: 'X', CH: 'X', NH: 'NH', LH: 'LH' };
@@ -44,8 +44,7 @@ function fonemasDaPalavra(p, silabas, tags) {
     if (VOG_AC[v]) v = VOG_AC[v];
     else if (i === t) {
       if (v === 'E' || v === 'O') { const q = (PRON.vogal || {})[p]; if (!q) return null; v = { 'é': 'É', 'ê': 'Ê', 'ó': 'Ó', 'ô': 'Ô' }[q]; if (!v) return null; }
-    } else if (i > t && i === silabas.length - 1) v = { E: 'I', O: 'U' }[v] || v;
-    else v = { E: 'Ê', O: 'Ô' }[v] || v;
+    } else v = { E: 'Ê', O: 'Ô' }[v] || v;   // átonas (inclusive a final): fechadas, nunca I/U
     out.push(v);
   }
   return out;

@@ -162,6 +162,20 @@
     return out;
   }
 
+  /** Dica com sons no meio ("Sorria e fale: {Ê}. Abrindo mais, vira: {É}, como em CAFÉ.") em pedaços:
+      [{ f: 'Sorria e fale:' }, { som: 'Ê' }, { f: 'Abrindo mais, vira:' }, ...]. Igual a pedacos_dica() do gerar_audios.py. */
+  function pedacosDica(texto) {
+    const out = [];
+    String(texto || '').split(/\{([^}]+)\}/).forEach((p, i) => {
+      if (i % 2) { out.push({ som: p }); return; }
+      const t = p.replace(/^[\s.,;:!?]+/, '').trim();
+      if (t) out.push({ f: t });
+    });
+    return out;
+  }
+  /** Dica para mostrar na tela: o som vira a letra minúscula ({Ê} → ê) */
+  function dicaTela(texto) { return String(texto || '').replace(/\{([^}]+)\}/g, (m, g) => g.toLocaleLowerCase('pt-BR')); }
+
   /** Normaliza texto para nome de arquivo do Banco de Áudio (igual ao gerar_audios.py) */
   function slug(texto) {
     const mapa = { 'á': 'a1', 'â': 'a2', 'ã': 'a3', 'à': 'a4', 'é': 'e1', 'ê': 'e2', 'í': 'i1', 'ó': 'o1', 'ô': 'o2', 'õ': 'o3', 'ú': 'u1', 'ç': 'c1', 'ü': 'u2' };
@@ -252,7 +266,7 @@
 
   const Nucleo = {
     VOGAIS, ehVogal, base, maiusc, semAcento, analisar, categoriaPadrao, tonica, chaveRima,
-    somInicial, grafemas, slug, pronunciavel, codigoEmoji, separarEmojis, tokenizarFrase, fraseLimpa, rngSemente, X_VARIOS
+    somInicial, grafemas, slug, pedacosDica, dicaTela, pronunciavel, codigoEmoji, separarEmojis, tokenizarFrase, fraseLimpa, rngSemente, X_VARIOS
   };
   raiz.Nucleo = Nucleo;
   if (typeof module !== 'undefined' && module.exports) module.exports = Nucleo;

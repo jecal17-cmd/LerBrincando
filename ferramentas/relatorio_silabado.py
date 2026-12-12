@@ -20,8 +20,8 @@ def principal():
     with open(os.path.join(RAIZ, 'docs', 'pronuncia_silabada.md'), 'w', encoding='utf-8') as f:
         f.write('# Pronúncia da palavra silabada\n\n'
                 'Como o jogo diz cada palavra sílaba por sílaba (Junta-Junta, Bate-Palmas, Trem, Fábrica e leitura sílaba a sílaba).\n'
-                'Cada sílaba soa como NAQUELA palavra: R fraco entre vogais (PE-ra), S com som de Z (CA-za), vogal final átona\n'
-                '(GA-tu, LEI-tchi), E e O abertos ou fechados na sílaba forte (BÓ-la, BÔ-lo). A sílaba forte está em MAIÚSCULAS e,\n'
+                'Cada sílaba soa como NAQUELA palavra: R fraco entre vogais (PE-ra), S com som de Z (CA-za), E e O finais\n'
+                'fechados como se escrevem (GA-tô, LEI-tê), E e O abertos ou fechados na sílaba forte (BÓ-la, BÔ-lo). A sílaba forte está em MAIÚSCULAS e,\n'
                 'em **negrito**, as sílabas que soam diferente da sílaba isolada do jogo.\n\n'
                 f'{len(itens)} palavras; {muda} têm pelo menos uma sílaba diferente da versão isolada.\n\n'
                 '**Para corrigir:** em `ferramentas/pronuncia_palavras.json`, mude a vogal da tônica (`"vogal": {"BOLA": "ó"}`), a sílaba tônica\n'
