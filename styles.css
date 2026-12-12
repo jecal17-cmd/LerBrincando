@@ -567,3 +567,11 @@ select { max-width: 100%; text-overflow: ellipsis; }
 .painel input[type=file] { max-width: 100%; }
 .painel .btn { max-width: 100%; }
 .cab-painel .btn.mini { flex: 0 0 auto; }
+
+/* v1.5: memória — cartas abertas para memorizar, barra do tempo e figuras maiores */
+.carta.espiando { background: #fff; color: var(--tinta); }
+.carta .fig { font-size: clamp(2.6rem, 13vw, 4.6rem); line-height: 1; }
+.memoria-tempo { width: min(92%, 520px); height: 12px; margin: 0 auto .6rem; border-radius: 99px; background: #e3e9f7; overflow: hidden; }
+.memoria-tempo i { display: block; height: 100%; background: linear-gradient(90deg, #ffd35c, #7ad39a); transform-origin: left center; transform: scaleX(1); }
+/* história: lugar da resposta escondido durante a pergunta */
+.atores .resposta-oculta { display: inline-grid; place-items: center; width: 1.1em; height: 1.1em; border-radius: 30%; border: 4px dashed #8aa0d6; background: rgba(255, 255, 255, .7); color: #5a6fae; font-weight: 800; font-size: .8em; }

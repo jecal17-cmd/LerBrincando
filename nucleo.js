@@ -225,7 +225,8 @@
       fechado antes de M/N nasal (pân, pên, pôn) e nos ditongos EI/EU/OU.
       Sílabas que já são palavras monossílabas conhecidas ficam como estão. */
   const MONO_OK = new Set(['SOL', 'MAR', 'MEL', 'SAL', 'GOL', 'PÃO', 'MÃO', 'PÉ', 'CHÁ', 'REI', 'BOI', 'PAU', 'BAÚ', 'TREM', 'FLOR', 'LUZ', 'PAZ', 'NÓS', 'VOZ', 'DOR', 'COR', 'MAL', 'MIL', 'SIM', 'NÃO', 'UM', 'COM', 'TEM', 'SÃO']);
-  const AGUDO = { A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú' };
+  // Sílaba isolada na pronúncia de cartilha do Brasil: E e O FECHADOS (TO = "tô", BE = "bê"), A/I/U normais
+  const AGUDO = { A: 'Á', E: 'Ê', I: 'Í', O: 'Ô', U: 'Ú' };
   const CIRC = { A: 'Â', E: 'Ê', O: 'Ô', I: 'Í', U: 'Ú' };
   function pronunciavel(silaba, opc) {
     const S = maiusc(silaba);

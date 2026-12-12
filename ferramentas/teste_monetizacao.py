@@ -75,7 +75,7 @@ with sync_playwright() as p:
     pg, _ = nova_pagina(b)
     comecar(pg)
     liberar_ate(pg, '3.1'); pg.evaluate("Cenas.mapa(3)"); pg.wait_for_timeout(400)
-    aba3 = pg.inner_text('.aba-mundo.pago') if pg.query_selector('.aba-mundo.pago') else ''
+    aba3 = (pg.get_attribute('.aba-mundo.pago', 'aria-label') or '') if pg.query_selector('.aba-mundo.pago') else ''   # o ⭐ virou figura própria (1.4.10)
     pg.screenshot(path=os.path.join(CAPT, 'v14_mapa_mundo3.png'))
     pg.click('.no-fase >> nth=0'); pg.wait_for_timeout(500)
     aviso = pg.query_selector('.modal >> text=Chame um adulto') is not None
@@ -84,7 +84,7 @@ with sync_playwright() as p:
     tela_ok = pg.query_selector('.paywall >> text=Abrir a Google Play') is not None and pg.query_selector('.paywall >> text=Tenho um código de turma') is not None
     pg.screenshot(path=os.path.join(CAPT, 'v14_paywall_web.png'), full_page=True)
     livre = pg.evaluate("(() => { const i = LB.D.fases.findIndex(f => f.id === '2.1'); return !Premium.faseBloqueada(i) && Premium.faseBloqueada(i + 12); })()")
-    ok('Paywall no navegador', '⭐' in aba3 and aviso and tela_ok and livre, f'aba "{aba3}", aviso infantil={aviso}, tela do adulto={tela_ok}, Mundo 2 livre e Mundo 3 bloqueado={livre}')
+    ok('Paywall no navegador', 'versão completa' in aba3 and aviso and tela_ok and livre, f'aba "{aba3}", aviso infantil={aviso}, tela do adulto={tela_ok}, Mundo 2 livre e Mundo 3 bloqueado={livre}')
 
     # 2) Medidor de fluência (Área dos Pais → 📈 Fluência)
     pg.evaluate("Cenas.painelPais('fluencia')"); pg.wait_for_timeout(300)
@@ -122,7 +122,7 @@ with sync_playwright() as p:
     ev = [c for c in chamadas if c[0] == 'registrar_eventos']
     nomes = [e['nome'] for c in ev for e in c[1]['p_eventos']]
     sem_nome = all('Bia' not in json.dumps(c[1]) for c in ev)
-    ok('Turma da escola', len(entrou) == 1 and entrou[0][1]['p_codigo'] == 'K7M3QX' and resumo.get('totalFases') == 93 and 'minutos14' in resumo and abriu,
+    ok('Turma da escola', len(entrou) == 1 and entrou[0][1]['p_codigo'] == 'K7M3QX' and resumo.get('totalFases') == len(json.load(open(os.path.join(RAIZ, 'data.json'), encoding='utf-8'))['fases']) and 'minutos14' in resumo and abriu,
        f"código enviado={entrou[0][1]['p_codigo'] if entrou else None}; resumo com {len(resumo)} campos; Mundo 3 aberto pela licença={abriu}")
     ok('Estatísticas anônimas', 'perfil_criado' in nomes and 'turma_entrou' in nomes and sem_nome, f"eventos={sorted(set(nomes))}; sem o nome da criança={sem_nome}")
     # sair da turma apaga o vínculo e volta o paywall

@@ -147,12 +147,65 @@ def dividir(x, taxa, n, pausa_min_ms=110):
         if (r > lim).sum() * 10 < 50: return None   # pedaço sem som: corte errado
     return partes
 
+def ipa_azure(ipa):
+    """IPA → símbolos que o Azure aceita em pt-BR (tabela "pt-BR" em learn.microsoft.com, speech-ssml-phonetic-sets).
+    O Azure IGNORA o que não está na tabela, e a sílaba sai errada: o "a" final reduzido ɐ (LHA de ORELHA saía "ia")
+    e o R forte ʁ (no Azure é x). Também só aceita o til combinante e o 'g' comum (não o ɡ fonético)."""
+    t = unicodedata.normalize('NFD', ipa).replace('ɡ', 'g').replace('ʁ', 'x')
+    return re.sub('ɐ(?!\u0303)', 'a', t)
+
 def ssml_silabado(ipas, grafias, pausa_ms=450):
     """Corpo SSML para o Azure: cada sílaba com a pronúncia exata, separadas por pausa."""
     from xml.sax.saxutils import escape
     partes = []
     for k, (ipa, g) in enumerate(zip(ipas, grafias)):
-        ipa = unicodedata.normalize('NFD', ipa).replace('ɡ', 'g')   # o Azure só aceita o til combinante e o 'g' comum
         if k: partes.append(f"<break time='{pausa_ms}ms'/>")
-        partes.append(f"<phoneme alphabet='ipa' ph='{escape(ipa)}'>{escape(g.lower())}</phoneme>")
+        partes.append(f"<phoneme alphabet='ipa' ph='{escape(ipa_azure(ipa))}'>{escape(g.lower())}</phoneme>")
     return ''.join(partes)
+
+# ----------------------------------------------------------------------------- sílabas de início fraco (R fraco, LH, NH)
+# Depois de uma pausa, a voz engole o R fraco ("o … re … lha" saía "o … e … ia"): na fala ele só existe ENTRE vogais.
+# Então essas sílabas são faladas junto com a vogal que vem antes NA PRÓPRIA PALAVRA ("oˈɾe", "eʎa") e a vogal de
+# apoio é cortada logo antes da consoante: fica o pedaço da própria palavra, com a consoante inteira.
+ONSET_FRACO = ('ɾ', 'ʎ', 'ɲ')
+_VOGAL_IPA = 'aeiouɛɔɐ'
+
+def precisa_portador(ipas, j):
+    return j > 0 and ipas[j].replace('ˈ', '').startswith(ONSET_FRACO)
+
+def ipa_portador(ipas, j):
+    """'o' + 'ˈɾe' → 'oˈɾe'. A vogal de apoio é a última vogal da sílaba anterior (sem semivogal nem coda)."""
+    ant = unicodedata.normalize('NFD', ipas[j - 1]).replace('ˈ', '')
+    vog = [c for c in ant if c in _VOGAL_IPA]
+    v = vog[-1] if vog else 'a'
+    alvo = ipas[j]
+    return (v + alvo) if 'ˈ' in alvo else ('ˈ' + v + alvo)
+
+def ssml_portador(ipas, j, grafias):
+    from xml.sax.saxutils import escape
+    return f"<phoneme alphabet='ipa' ph='{escape(ipa_azure(ipa_portador(ipas, j)))}'>{escape(grafias[j].lower())}</phoneme>"
+
+def cortar_portador(x, taxa):
+    """Corta a vogal de apoio de "oˈɾe": acha o pico da 1ª vogal, o vale da consoante e corta onde a energia começa a
+    cair (início da consoante). Devolve o trecho da consoante em diante, ou None se não achar o vale."""
+    import numpy as np
+    hop = max(1, int(.005 * taxa)); w = int(.02 * taxa)
+    if len(x) < w * 6: return None
+    env = np.array([np.sqrt(np.mean(x[i:i + w] ** 2) + 1e-12) for i in range(0, len(x) - w, hop)])
+    env = np.convolve(env, np.ones(3) / 3, mode='same')
+    alto = np.where(env > 0.3 * env.max())[0]
+    if len(alto) < 4: return None
+    a, b = alto[0], alto[-1]
+    if b - a < 12: return None
+    p1 = a + int(np.argmax(env[a:a + max(3, int((b - a) * .4))]))
+    meio = a + (b - a) // 2
+    p2 = meio + int(np.argmax(env[meio:b + 1]))
+    if p2 <= p1 + 3: return None
+    val = p1 + int(np.argmin(env[p1:p2 + 1]))
+    if env[val] > 0.85 * min(env[p1], env[p2]): return None      # sem vale: a consoante não apareceu
+    c = next((k for k in range(p1, val + 1) if env[k] < 0.6 * env[p1]), val)
+    ini = max(0, c * hop)
+    y = x[ini:].copy()
+    n = min(len(y) // 4, int(taxa * .008))
+    if n > 0: y[:n] *= np.linspace(0, 1, n)
+    return y

@@ -1,7 +1,7 @@
 /* Fonte de dados do Ler Brincando (editável). Rode:  node ferramentas/construir_dados.js
    para gerar data.js (JSON) com os campos derivados e verificados. */
 module.exports = {
-  versao: '1.4.10',
+  versao: '1.5.0',
 
   // ------------------------------------------------------------------ MUNDOS
   mundos: [
@@ -15,7 +15,7 @@ module.exports = {
     { id: 8, nome: 'Biblioteca Encantada', tema: 'biblioteca', cor1: '#e8c07a', cor2: '#fff6e0', deco: '📚🕯️🦉📖✨', conteudo: 'Histórias, fluência e compreensão' }
   ],
 
-  // ------------------------------------------------------------------ FASES (93)
+  // ------------------------------------------------------------------ FASES (95)
   // tipo = minijogo; novos = unidades ensinadas na fase; oral = sem palavras escritas
   fases: [
     { id: '1.1', nome: 'Rima Maluca', tipo: 'rima', n: 8, oral: true },
@@ -55,6 +55,8 @@ module.exports = {
     { id: '3.10', nome: 'Leia e Encontre', tipo: 'leiaEncontre', n: 8 },
     { id: '3.11', nome: 'História: A Mala da Vovó', tipo: 'historia', historia: 'h3', semDominio: true },
     { id: '3.12', nome: 'Desafio do Guardião da Floresta', tipo: 'guardiao', n: 10, cfg: { mix: ['cacaSom', 'leiaEncontre', 'somInicial', 'nomeSom'] } },
+    { id: '3.13', nome: 'Robô dos Sons', tipo: 'sons', n: 8, oral: true, cfg: { modo: 'juntar' } },
+    { id: '3.14', nome: 'Conte os Sons', tipo: 'sons', n: 8, oral: true, cfg: { modo: 'contar' } },
 
     { id: '4.1', nome: 'O som do P', tipo: 'licao', g: ['P'], novos: ['P'], n: 8 },
     { id: '4.2', nome: 'O som do B', tipo: 'licao', g: ['B'], novos: ['B'], n: 8, cfg: { par: 'P' } },
@@ -252,8 +254,12 @@ module.exports = {
     { de: 'LU-VA', tira: 'L', modo: 'som', fica: 'UVA' },
     { de: 'FO-CA', tira: 'F', modo: 'som', fica: 'OCA' },
     { de: 'CHA-VE', tira: 'X', modo: 'som', fica: 'AVE' },
-    { de: 'NO-VO', tira: 'N', modo: 'som', fica: 'OVO' }
+    { de: 'CE-BO-LA', tira: 'CE', modo: 'silaba', fica: 'BOLA' },
+    { de: 'CA-MA-RÃO', tira: 'RÃO', modo: 'silaba', fica: 'CAMA' },
+    { de: 'BO-CA', tira: 'B', modo: 'som', fica: 'OCA' },
+    { de: 'PI-LHA', tira: 'P', modo: 'som', fica: 'ILHA' }
   ],
+  // Troca-Troca: estes pares + os gerados no motor (palavras do banco que diferem em uma sílaba simples)
   trocar: [
     { de: 'GA-TO', troca: 'GA', por: 'PA', fica: 'PATO' }, { de: 'CA-SA', troca: 'SA', por: 'MA', fica: 'CAMA' },
     { de: 'VA-CA', troca: 'VA', por: 'FA', fica: 'FACA' }, { de: 'BO-LO', troca: 'LO', por: 'LA', fica: 'BOLA' },
@@ -562,6 +568,8 @@ module.exports = {
     sobreSom: 'O S aqui faz som de', cobrinha: 'cobrinha, sss', abelha: 'abelha, zzz',
     nomeOuSom: 'Isso foi o nome ou o som da letra?',
     demo: 'Olha como se joga!', demoAgora: 'Agora é com você!',
+    memoriaOlhe: 'Olhe bem onde está cada figura e guarde na memória!', memoriaAgora: 'Agora as cartas viraram. Encontre os pares!',
+    roboFala: 'O robô fala devagarinho, som por som. Que palavra é?', conteSons: 'Quantos sonzinhos tem',
     fale: 'Fale', sem: 'sem o', semSom: 'sem o som', troque: 'Troque', por: 'por', em: 'em',
     contePalmas: 'Quantos pedacinhos tem', comecaComo: 'Qual começa igual a', terminaComo: 'Qual termina igual a', rimaCom: 'Qual rima com',
     qualSom: 'Qual figura começa com o som', qualLetra: 'Qual letra faz o som', qualSilaba: 'Toque na sílaba',
@@ -579,7 +587,9 @@ module.exports = {
     juntar: 'Escute os pedacinhos e junte na cabeça. Qual figura é?',
     tirar: 'Vamos fazer mágica: tire um pedacinho da palavra. Qual figura sobrou?',
     trocar: 'Troque um pedacinho da palavra. Qual figura apareceu?',
-    memoria: 'Vire as cartas e encontre os pares.', memoriaRima: 'Vire as cartas e encontre as figuras que rimam.',
+    memoria: 'Olhe bem as cartas antes de elas virarem. Depois encontre os pares.', memoriaRima: 'Olhe bem as cartas antes de elas virarem. Depois encontre as figuras que rimam.',
+    sonsJuntar: 'O robô fala a palavra som por som. Junte os sons na cabeça e toque na figura.',
+    sonsContar: 'Escute a palavra. Toque no tambor uma vez para cada sonzinho. Depois toque em pronto.',
     cacaSomVogal: 'Escute o som. Toque na letra que faz esse som.', cacaSomSilaba: 'Escute. Toque na sílaba que você ouviu.',
     cacaSomLetra: 'Escute o som. Qual letra faz esse som?', abertoFechado: 'Escute a palavra. A boca fica aberta ou mais fechada?',
     tracado: 'Passe o dedo seguindo as setas para escrever a letra.', bingo: 'Bingo! Escute e marque na sua cartela.',
@@ -607,7 +617,8 @@ module.exports = {
     escrita: 'Lembre da descoberta que a gente fez!', fabrica: 'Toque em cada sílaba e fale juntinho.', trem: 'Fale a palavra devagar: qual pedacinho vem primeiro?',
     fatiador: 'Bata palmas falando a palavra. Cada palma é um pedaço.', freq: 'Olhe a primeira letra e o tamanho da palavra.',
     ditado: 'Fale a palavra bem devagar e escute cada som.', trocaLetra: 'Troque só a letra marcada e leia de novo.',
-    frase: 'Leia palavra por palavra. Toque nas sílabas se precisar.', bingo: 'Escute de novo e procure com calma.', memoria: 'Tente lembrar onde estava cada carta.'
+    frase: 'Leia palavra por palavra. Toque nas sílabas se precisar.', bingo: 'Escute de novo e procure com calma.', memoria: 'Tente lembrar onde estava cada carta.',
+    sons: 'Fale cada som devagar, esticando: mmm, aaa. Depois junte tudo bem rapidinho.'
   },
 
   // ------------------------------------------------------------------ EVOLUÇÃO / LOJA / MEDALHAS
@@ -663,6 +674,7 @@ module.exports = {
     'Personagens, histórias e textos: originais, criados para este jogo.'
   ],
   changelog: [
+    '1.5.0 — Jogo novo no Mundo 3: Robô dos Sons (o robô fala a palavra som por som e você junta) e Conte os Sons. Memória: as cartas ficam abertas alguns segundos para você guardar onde está cada figura, depois viram. Troca-Troca: centenas de trocas novas e a palavra de partida nunca aparece como resposta. Some-Some sem a palavra NOVO (que não tinha figura). Histórias: a figura da resposta só aparece depois que você responde. A mesma pergunta não volta seguida na fase. Ao tocar numa sílaba, ela soa como naquela palavra. Sílabas sozinhas com E e O fechados, como se fala no Brasil (TO = tô).',
     '1.4.10 — O jogo não usa mais as imagens OpenMoji: todas as figuras são desenhos próprios no estilo da Lili, inclusive 37 figuras novas das histórias e frases (rostos, gestos, sinais, flores, livros, crianças dançando e pintinhos) e o fundo de cada cena. Na história Oi, Ioiô!, o pintinho não aparece mais com a figura do BICO.',
     '1.4.9 — Sons das letras refeitos: S, F e X com sopro limpo; M, N, L e V com som humano em voz feminina; Z e J com vibração da voz (não viram mais S e X); P, B, T, D, C e G pela família de sílabas (PA-PE-PI-PO-PU, CA-CE-CI-CO-CU, GA-GE-GI-GO-GU).',
     '1.4.8 — Abertura nova da Bentevi Apps: o bem-te-vi chega voando, pousa no galho e canta o próprio nome. Um toque pula.',

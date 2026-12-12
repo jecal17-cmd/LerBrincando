@@ -25,6 +25,7 @@
   function palavraChips(silabas, opc = {}) {
     const box = el('div', { class: 'palavra', role: 'group', 'aria-label': 'palavra' });
     let pos = 0;
+    const palavra = silabas.join('');
     silabas.forEach((s, i) => {
       const chip = el('button', { class: 'chip', type: 'button', 'aria-label': 'sílaba ' + s });
       [...s].forEach((ch, k) => {
@@ -34,7 +35,7 @@
         if (opc.troca && opc.troca.pos === p) span.className = 'troca';
         chip.append(span);
       });
-      chip.addEventListener('click', (e) => { e.stopPropagation(); Efeito.tocar('clique'); falar([S.s(s)]); chip.classList.add('on'); setTimeout(() => chip.classList.remove('on'), 600); });
+      chip.addEventListener('click', (e) => { e.stopPropagation(); Efeito.tocar('clique'); falar([S.sp(s, palavra, i)]); chip.classList.add('on'); setTimeout(() => chip.classList.remove('on'), 600); });
       box.append(chip); pos += s.length;
     });
     if (opc.ambas !== false && mostrarAmbas() && Store.cfg.caixa !== 'baixa') box.append(el('div', { class: 'minus' }, silabas.join('').toLocaleLowerCase('pt-BR')));
@@ -82,7 +83,7 @@
       box.append(f);
     }
     if (v.letra) box.append(letraGrande(v.letra, !!v.falaFonema));
-    if (v.pecasSom) box.append(botaoOuvir(ctx, 'Junte os pedacinhos', v.pecasSom));
+    if (v.pecasSom) box.append(botaoOuvir(ctx, v.legenda || 'Junte os pedacinhos', v.pecasSom));
     else if (v.icone) box.append(botaoOuvir(ctx, { '👂': 'Escute o som', '👯': 'Escute a palavra', '✨': 'Escute a palavra mágica' }[v.icone] || 'Toque para ouvir'));
     if (v.palavra) {
       if (v.troca) {
@@ -126,7 +127,7 @@
     N.tokenizarFrase(texto).forEach((tk) => {
       if (tk.tipo === 'pont') { if (tk.texto.trim()) (box.lastChild && box.lastChild.classList && box.lastChild.classList.contains('pal-h') ? box.lastChild : box).append(el('span', { 'aria-hidden': 'true' }, tk.texto.trim())); return; }
       const b = el('span', { class: 'pal-h' });
-      tk.silabas.forEach((s) => { const sp = el('span', { class: 'sil', role: 'button', tabindex: '0' }, fmt(s)); sp.addEventListener('click', () => { falar([S.s(s)]); sp.classList.add('on'); setTimeout(() => sp.classList.remove('on'), 500); }); b.append(sp); });
+      tk.silabas.forEach((s, i) => { const sp = el('span', { class: 'sil', role: 'button', tabindex: '0' }, fmt(s)); sp.addEventListener('click', () => { falar([S.sp(s, N.maiusc(tk.palavra), i)]); sp.classList.add('on'); setTimeout(() => sp.classList.remove('on'), 500); }); b.append(sp); });
       box.append(b);
     });
     return box;
@@ -224,8 +225,10 @@
   // ======================================================================
   MJ.palmas = async (item, ctx) => {
     const visor = visorEl(item, ctx);
+    // pedacinhos a bater: sílabas da palavra (Bate-Palmas) ou sons (Conte os Sons)
+    const unidades = item.segs || item.silabas.map((s, i) => S.sp(s, item.palavra, i));
     const pontos = el('div', { class: 'pontos', 'aria-live': 'polite' });
-    const tambor = el('button', { class: 'tambor', type: 'button', 'aria-label': 'tambor: toque uma vez para cada pedacinho' }, '🥁');
+    const tambor = el('button', { class: 'tambor', type: 'button', 'aria-label': 'tambor: toque uma vez para cada ' + (item.unidade || 'pedacinho') }, '🥁');
     const limpar = el('button', { class: 'btn mini', type: 'button', 'aria-label': 'apagar' }, '↺');
     const pronto = el('button', { class: 'btn ok grande', type: 'button' }, '✔ ', D.falas.pronto);
     ctx.palco.append(visor, pontos, tambor, el('div', { class: 'acoes' }, limpar, pronto));
@@ -245,15 +248,15 @@
       if (item.avaliacao) return [{ ok: false, tent, ms: performance.now() - t0, final: true }];
       if (tent === 1) { await falar([S.fala('escuteDevagar')]); await falar([S.p(item.palavra)], { lento: true }); }
       else if (tent === 2) {
-        await falar([S.f(D.dicasTipo.palmas)]); pontos.innerHTML = '';
-        for (let i = 0; i < item.silabas.length; i++) { Efeito.tocar('palma'); pontos.append(el('i', { class: 'demo' })); await falar([S.sp(item.silabas[i], item.palavra, i)]); }
+        await falar([S.f(D.dicasTipo[item.tipo] || D.dicasTipo.palmas)]); pontos.innerHTML = '';
+        for (let i = 0; i < unidades.length; i++) { Efeito.tocar('palma'); pontos.append(el('i', { class: 'demo' })); await falar([unidades[i]]); }
         await dormir(400); pontos.innerHTML = ''; await falar([S.fala('agoraVoce')]);
       } else { assistido = true; pontos.innerHTML = ''; for (let k = 0; k < item.certo; k++) pontos.append(el('i', { class: 'demo' })); n = item.certo; await falar([S.fala('toqueAqui')]); }
       if (!assistido) { n = 0; pontos.innerHTML = ''; }
       espera = aguardar(ctx, (res) => { pronto.onclick = res; });
     }
-    // reforço: fala a palavra batendo as palmas
-    for (const s of item.silabas) { Efeito.tocar('palma'); await falar([S.s(s)]); }
+    // reforço: fala a palavra batendo as palmas (cada pedacinho com o som que tem NESSA palavra; no Robô dos Sons, som por som)
+    for (const seg of unidades) { Efeito.tocar('palma'); await falar([seg]); }
     return [{ ok: tent === 1 && !ctx.demo, tent, ms: performance.now() - t0, assistido, final: true }];
   };
 
@@ -319,7 +322,7 @@
       Efeito.tocar('erro');
       vagoes.forEach((v, i) => { if (ocupado.get(v)._p.s !== item.silabas[i]) { v.classList.add('erro'); const p = ocupado.get(v); ocupado.delete(v); pecasBox.append(p); setTimeout(() => v.classList.remove('erro'), 500); } });
       if (tent === 1) { await falar([S.fala('escuteDevagar')]); await falar([S.p(item.palavra)], { lento: true }); }
-      else if (tent === 2) { await falar([S.f(D.dicasTipo.trem)]); for (const s of item.silabas) await falar([S.s(s)]); }
+      else if (tent === 2) { await falar([S.f(D.dicasTipo.trem)]); for (let i = 0; i < item.silabas.length; i++) await falar([S.sp(item.silabas[i], item.palavra, i)]); }
       else {
         assistido = true; await falar([S.fala('juntosVamos')]);
         vagoes.forEach((v, i) => { if (!ocupado.has(v)) { const p = pecas.find((x) => x._p.s === item.silabas[i] && !x.parentElement.classList.contains('vagao')); if (p) colocar(p, v); } });
@@ -354,11 +357,11 @@
       const marcados = cortes.filter((c) => c.classList.contains('on')).map((c) => Number(c.dataset.pos));
       if (marcados.join(',') === item.cortes.join(',')) { Efeito.tocar('acerto'); break; }
       Efeito.tocar('erro');
-      if (tent === 1) { await falar([S.fala('escuteDevagar')]); for (const s of item.silabas) { Efeito.tocar('palma'); await falar([S.s(s)]); } }
+      if (tent === 1) { await falar([S.fala('escuteDevagar')]); for (let i = 0; i < item.silabas.length; i++) { Efeito.tocar('palma'); await falar([S.sp(item.silabas[i], item.palavra, i)]); } }
       else if (tent === 2) { await falar([S.f(D.dicasTipo.fatiador)]); cortes.forEach((c) => c.classList.toggle('dica', item.cortes.includes(Number(c.dataset.pos)))); }
       else { assistido = true; cortes.forEach((c) => c.classList.toggle('on', item.cortes.includes(Number(c.dataset.pos)))); await falar([S.fala('fatiasCertas')]); }
     }
-    for (const s of item.silabas) { Efeito.tocar('palma'); await falar([S.s(s)]); }
+    for (let i = 0; i < item.silabas.length; i++) { Efeito.tocar('palma'); await falar([S.sp(item.silabas[i], item.palavra, i)]); }
     return [{ ok: tent === 1 && !ctx.demo, tent, ms: performance.now() - t0, assistido, final: true }];
   };
 
@@ -399,7 +402,7 @@
       }
       Efeito.tocar('erro');
       desenhar(alvo.split('').map((c, i) => digitado[i] && N.semAcento(digitado[i]) === N.semAcento(c)));
-      if (tent === 1) { await falar([S.fala('escuteDevagar')]); for (const s of item.silabas) await falar([S.s(s)], { lento: true }); }
+      if (tent === 1) { await falar([S.fala('escuteDevagar')]); for (let i = 0; i < item.silabas.length; i++) await falar([S.sp(item.silabas[i], alvo, i)], { lento: true }); }
       else if (tent === 2) { await falar([S.f(D.dicasTipo.ditado)]); modelo.classList.remove('oculto'); modelo.textContent = item.silabas.map((s, i) => (i === 0 ? fmt(s[0]) + '_'.repeat(s.length - 1) : '_'.repeat(s.length))).join(' - '); }
       else { assistido = true; modelo.classList.remove('oculto'); modelo.textContent = fmt(item.silabas.join('-')); await falar([S.fala('escrevaCopie')]); }
       digitado = digitado.filter((c, i) => alvo[i] && N.semAcento(c) === N.semAcento(alvo[i]) && digitado.slice(0, i).every((x, k) => N.semAcento(x) === N.semAcento(alvo[k])));
@@ -421,15 +424,34 @@
     const cartas = item.cartas.map((c) => {
       const b = el('button', { class: 'carta', type: 'button', 'aria-label': 'carta virada' }, '🦉'); b._c = c; grade.append(b); return b;
     });
-    ctx.palco.append(grade);
+    // frente da carta: figura (com o nome, se a configuração permitir) ou palavra escrita
+    const mostrarFrente = (b) => {
+      b.innerHTML = '';
+      if (b._c.img) { b.append(fig(b._c.img)); if (item.instr === 'memoriaRima' && Store.cfg.nomesFiguras !== 'nunca') b.append(el('span', { class: 'rotulo' + (b._c.fala.length > 7 ? ' r-xl' : ' r-l') }, fmt(b._c.fala))); }
+      else b.append(el('span', null, fmt(b._c.txt)));
+    };
+    const esconder = (b) => { b.classList.remove('virada', 'espiando'); b.innerHTML = '🦉'; };
+    const barra = el('div', { class: 'memoria-tempo', 'aria-hidden': 'true' }, el('i'));
+    ctx.palco.append(barra, grade);
     await ctx.falarPedido();
+    // 1) as cartas ficam abertas alguns segundos para a criança memorizar; depois viram
+    const segundos = Math.min(9, 3 + item.pares * 1.2 + Motor.nivelApoio(Store.perfil, 'memoria') * 1.5);
+    cartas.forEach((b) => { b.classList.add('espiando'); mostrarFrente(b); });
+    await falar([S.fala('memoriaOlhe')]);
+    barra.firstChild.style.transition = `transform ${segundos}s linear`;
+    requestAnimationFrame(() => { barra.firstChild.style.transform = 'scaleX(0)'; });
+    await aguardar(ctx, (res) => setTimeout(res, segundos * 1000));
+    barra.remove();
+    cartas.forEach((b) => { esconder(b); });
+    Efeito.tocar('pagina');
+    falar([S.fala('memoriaAgora')]);
     const t0 = performance.now();
     await aguardar(ctx, (res) => {
       cartas.forEach((b) => {
         b.onclick = async () => {
           if (b.classList.contains('virada') || b.classList.contains('feita') || abertas.length >= 2) return;
-          b.classList.add('virada'); b.innerHTML = '';
-          if (b._c.img) { b.append(fig(b._c.img)); if (item.instr === 'memoriaRima' && Store.cfg.nomesFiguras !== 'nunca') b.append(el('span', { class: 'rotulo' + (b._c.fala.length > 7 ? ' r-xl' : ' r-l') }, fmt(b._c.fala))); falar([S.p(b._c.fala)]); } else { b.append(el('span', null, fmt(b._c.txt))); Efeito.tocar('pagina'); }
+          b.classList.add('virada'); mostrarFrente(b);
+          if (b._c.img) falar([S.p(b._c.fala)]); else Efeito.tocar('pagina');
           abertas.push(b);
           if (abertas.length === 2) {
             const [a, c] = abertas;
@@ -442,7 +464,7 @@
               if (feitos === item.pares) res();
             } else {
               erros.set(a, (erros.get(a) || 0) + 1); erros.set(c, (erros.get(c) || 0) + 1);
-              await dormir(1100); [a, c].forEach((x) => { x.classList.remove('virada'); x.innerHTML = '🦉'; }); abertas = [];
+              await dormir(1100); [a, c].forEach(esconder); abertas = [];
             }
           }
         };
@@ -756,6 +778,18 @@
     ctx.palco.append(titulo, cena, texto, interacao, acoes);
     const atores = cena.querySelector('.atores');
     const mostrarCena = (img) => { atores.innerHTML = ''; N.separarEmojis(img).forEach((e) => atores.append(fig(e, 'fig', true))); Efeito.tocar('pagina'); };
+    // Durante a pergunta a cena NÃO pode mostrar a resposta (ex.: o violão ao lado do leão): no lugar dela fica um "?"
+    const semVariacao = (e) => e.replace(/\uFE0F/g, '');
+    const mostrarCenaSem = (img, respostas) => {
+      const esconder = new Set(respostas.filter(Boolean).map(semVariacao));
+      atores.innerHTML = ''; let escondeu = false;
+      N.separarEmojis(img).forEach((e) => {
+        if (esconder.has(semVariacao(e))) { escondeu = true; atores.append(el('span', { class: 'resposta-oculta', 'aria-label': 'figura escondida' }, '?')); }
+        else atores.append(fig(e, 'fig', true));
+      });
+      if (!escondeu && !atores.childElementCount) atores.append(el('span', { class: 'resposta-oculta' }, '?'));
+      Efeito.tocar('pagina');
+    };
     mostrarCena(h.cena.fundo);
     await falar([S.f(h.titulo), S.pausa(300), S.f(h.intro)]);
     const escolherComAndaime = async (ops, certo, pedido, extra = {}) => {
@@ -785,13 +819,17 @@
     for (let i = 0; i < h.frases.length; i++) {
       const fr = h.frases[i];
       ctx.progresso((i + 1) / (h.frases.length + h.perguntas.length + 1));
-      mostrarCena(fr.img); texto.innerHTML = ''; acoes.innerHTML = '';
+      // a palavra que a criança vai descobrir não aparece na cena antes da resposta (rima ou lacuna)
+      const resposta = fr.rima ? fr.rima.op[0] : (fr.lac ? fr.lac.p : null);
+      if (resposta && Motor.W[resposta]) mostrarCenaSem(fr.img, [Motor.W[resposta].e]); else mostrarCena(fr.img);
+      texto.innerHTML = ''; acoes.innerHTML = '';
       if (h.oral) {
         texto.append(el('span', { 'aria-hidden': 'true' }, '🎧'));
         if (fr.rima) {
           await falar([S.f(fr.rima.antes)]);
           const ops = M_embaralhar(fr.rima.op).map((p) => ({ id: p, img: Motor.W[p].e }));
           await escolherComAndaime(ops, fr.rima.op[0], [S.fala('qualRimaCom'), S.p(fr.rima.com)], { dica: [S.f(D.dicasTipo.rima), S.p(fr.rima.com)] });
+          mostrarCena(fr.img);   // acertou: a cena completa aparece
         }
         await falar([S.f(fr.t)]);
       } else {
@@ -820,7 +858,7 @@
           const parLetra = ehLetra ? D.parDe[certo] : D.parDe[certo[0]];
           const dica = parLetra && D.dicasPares[parLetra] && fr.lac.op.some((o) => D.parceiro[ehLetra ? certo : certo[0]] === (ehLetra ? o : o[0])) ? [S.f(D.dicasPares[parLetra]), S.p(fr.lac.p)] : [S.fala('dicaVem'), S.p(fr.lac.p)];
           await escolherComAndaime(ops, certo, [S.fala('historiaLacuna'), S.p(fr.lac.p)], { dica, reg: { graf: [] } });
-          refazLac();
+          refazLac(); mostrarCena(fr.img);
         }
         const lerTudo = async (lento) => { await karaoke({ k: 'hist', t: h.id + '_' + i }, botoes, palavras, ctx, { lento }); };
         await lerTudo(false);

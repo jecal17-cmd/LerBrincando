@@ -187,20 +187,65 @@
       return base(f, 'juntar', { ui: 'escolha', instr: 'juntar', chave: 'p:' + T.p, pedido: ped, visor: { pecasSom: T.s.length }, opcoes: opc, certo: T.p, oral: true, elogio: { tipo: 'juntar', palavra: T.p } });
     };
     G.tirar = (f, ctx, o = {}) => {
-      const m = o.foco ? (D.tirar.find((x) => x.de === o.foco) || escolher(D.tirar)) : escolher(D.tirar);
+      const lista = D.tirar.filter((x) => W[x.de.replace(/-/g, '')] && W[x.fica]); // só palavras com figura e nome
+      const m = o.foco ? (lista.find((x) => x.de === o.foco) || escolher(lista)) : escolher(lista);
       const fica = W[m.fica];
       const de = m.de.replace(/-/g, '');
-      const opc = opcoesImagem(fica, D.palavras, nOpc(ctx.perfil, 'tirar', 3), (w) => w.p !== de);
+      const opc = opcoesImagem(fica, D.palavras, nOpc(ctx.perfil, 'tirar', 3), (w) => w.p !== de && w.e !== W[de].e);
       const ped = [S.fala('fale'), S.p(de), m.modo === 'som' ? S.fala('semSom') : S.fala('sem'), m.modo === 'som' ? S.fon(m.tira) : S.sp(m.tira, de, m.de.split('-').indexOf(m.tira))];
-      return base(f, 'tirar', { ui: 'escolha', instr: 'tirar', chave: 'm:' + m.de, pedido: ped, visor: { img: W[de] ? W[de].e : '🪄', fala: de }, opcoes: opc, certo: fica.p, oral: true });
+      return base(f, 'tirar', { ui: 'escolha', instr: 'tirar', chave: 'm:' + m.de, pedido: ped, visor: { img: W[de].e, fala: de }, opcoes: opc, certo: fica.p, oral: true });
     };
+    // Troca-Troca: pares de palavras do banco que diferem em UMA sílaba simples (GATO → PATO, BOLO → BOLA...).
+    // A palavra de partida NUNCA aparece entre as opções (ela já está na tela): as opções são sempre palavras novas.
+    let cacheTrocar = null;
+    const SIL_SIMPLES = /^(?:[BCDFGJLMNPRSTVXZ]|CH|LH|NH)?[AEIOUÁÉÍÓÚÂÊÔ]$/;
+    function paresTrocar() {
+      if (cacheTrocar) return cacheTrocar;
+      const out = [];
+      (D.trocar || []).forEach((m) => { const de = m.de.replace(/-/g, ''); if (W[de] && W[m.fica]) out.push({ de, sDe: m.de.split('-'), i: m.de.split('-').indexOf(m.troca), troca: m.troca, por: m.por, fica: m.fica }); });
+      const ws = D.palavras.filter((w) => w.s.length >= 2 && w.s.length <= 3);
+      for (const a of ws) for (const b of ws) {
+        if (a === b || a.s.length !== b.s.length || a.e === b.e) continue;
+        const dif = a.s.map((s, i) => i).filter((i) => a.s[i] !== b.s[i]);
+        if (dif.length !== 1) continue;
+        const i = dif[0];
+        if (!SIL_SIMPLES.test(a.s[i]) || !SIL_SIMPLES.test(b.s[i]) || a.s.indexOf(a.s[i]) !== i) continue;
+        if (out.some((x) => x.de === a.p && x.fica === b.p)) continue;
+        out.push({ de: a.p, sDe: a.s, i, troca: a.s[i], por: b.s[i], fica: b.p });
+      }
+      return (cacheTrocar = out);
+    }
+    M.paresTrocar = paresTrocar;
     G.trocar = (f, ctx, o = {}) => {
-      const m = escolher(D.trocar);
-      const fica = W[m.fica]; const de = m.de.replace(/-/g, '');
-      const opc = opcoesImagem(fica, D.palavras, nOpc(ctx.perfil, 'trocar', 3), (w) => w.p !== de);
-      if (W[de] && !opc.find((x) => x.id === de) && opc.length > 2) { const k = opc.findIndex((x) => x.id !== fica.p); opc[k] = { id: de, img: W[de].e, falar: S.p(de) }; }
-      const ped = [S.fala('troque'), S.sp(m.troca, de, m.de.split('-').indexOf(m.troca)), S.fala('por'), S.s(m.por), S.fala('em'), S.p(de)];
-      return base(f, 'trocar', { ui: 'escolha', instr: 'trocar', chave: 'm:' + m.de, pedido: ped, visor: { img: W[de] ? W[de].e : '🔄', fala: de }, opcoes: opc, certo: fica.p, oral: true });
+      const lista = paresTrocar();
+      const m = (o.foco && lista.find((x) => x.de + '>' + x.fica === o.foco || x.de === o.foco)) || escolher(lista);
+      const fica = W[m.fica]; const de = m.de;
+      const opc = opcoesImagem(fica, D.palavras, nOpc(ctx.perfil, 'trocar', 3), (w) => w.p !== de && w.e !== W[de].e);
+      // a sílaba nova é dita como soa na palavra que vai se formar (PA de PATO)
+      const ped = [S.fala('troque'), S.sp(m.troca, de, m.i), S.fala('por'), S.sp(m.por, fica.p, m.i), S.fala('em'), S.p(de)];
+      return base(f, 'trocar', { ui: 'escolha', instr: 'trocar', chave: 'm:' + de + '>' + fica.p, pedido: ped, visor: { img: W[de].e, fala: de }, opcoes: opc, certo: fica.p, oral: true });
+    };
+    // ROBÔ DOS SONS (consciência fonêmica): palavras feitas só de vogais e consoantes contínuas (M, F, L, S, V, Z, J, X, N...),
+    // cujos sons dá para falar separados sem distorcer. w.fon = sons da palavra, como ela é falada (CASA → C não entra;
+    // MALA → M A L A; MOLE → M Ó L I; S entre vogais → Z). Calculado em ferramentas/construir_dados.js.
+    //   juntar: o robô fala som por som ("mmm… aaa… lll… aaa") e a criança escolhe a figura (síntese fonêmica);
+    //   contar: a criança ouve a palavra e toca o tambor uma vez para cada som (segmentação fonêmica).
+    G.sons = (f, ctx, o = {}) => {
+      const modo = o.modo || (f.cfg && f.cfg.modo) || 'juntar';
+      const max = modo === 'contar' ? 4 : 5;
+      const pool = D.palavras.filter((w) => w.fon && w.fon.length >= 2 && w.fon.length <= max);
+      if (!pool.length) return null;
+      const T = o.foco && W[o.foco] && W[o.foco].fon ? W[o.foco] : escolher(pool);
+      const segs = T.fon.map((g) => S.fon(g));
+      if (modo === 'contar') {
+        return base(f, 'sons', { ui: 'palmas', instr: 'sonsContar', chave: 'sc:' + T.p, pedido: [S.fala('conteSons'), S.p(T.p)], visor: { img: T.e, fala: T.p },
+          palavra: T.p, silabas: T.s, segs, unidade: 'som', certo: T.fon.length, oral: true, elogio: { tipo: 'juntar', palavra: T.p } });
+      }
+      const ped = [S.fala('roboFala')];
+      segs.forEach((s, i) => { if (i) ped.push(S.pausa(350)); ped.push(s); });
+      const opc = opcoesImagem(T, pool.length >= 6 ? pool : D.palavras, nOpc(ctx.perfil, 'sons', 3), (w) => w.p !== T.p);
+      return base(f, 'sons', { ui: 'escolha', instr: 'sonsJuntar', chave: 'sj:' + T.p, pedido: ped, visor: { pecasSom: T.fon.length, legenda: 'Junte os sons' },
+        opcoes: opc, certo: T.p, oral: true, elogio: { tipo: 'juntar', palavra: T.p } });
     };
     G.memoria = (f, ctx) => {
       const modo = (f.cfg && f.cfg.modo) || 'palavra';
@@ -466,8 +511,8 @@
       if (!disp.length) return null;
       const t = escolher(disp);
       const nova = t.b.p[t.pos];
-      const opc = opcoesImagem(t.b, D.palavras, nOpc(ctx.perfil, 'trocaLetra', 3), (w) => w.p !== t.a.p);
-      if (opc.length > 2 && !opc.find((x) => x.id === t.a.p)) { const k = opc.findIndex((x) => x.id !== t.b.p); opc[k] = { id: t.a.p, img: t.a.e, falar: S.p(t.a.p) }; }
+      // a palavra de partida já está na tela: não entra nas opções (as opções são sempre palavras novas)
+      const opc = opcoesImagem(t.b, D.palavras, nOpc(ctx.perfil, 'trocaLetra', 3), (w) => w.p !== t.a.p && w.e !== t.a.e);
       return base(f, 'trocaLetra', { ui: 'escolha', instr: 'trocaLetra', chave: 'p:' + t.b.p, graf: t.b.g.slice(), pedido: [],
         visor: { palavra: t.a.p, silabas: t.a.s, img: t.a.e, troca: { pos: t.pos, nova } }, opcoes: opc, certo: t.b.p, texto: [t.a.p], elogio: { tipo: 'leitura', palavra: t.b.p }, leitura: true });
     };
@@ -509,6 +554,37 @@
     };
     G.mostraFreq = (f) => ({ ui: 'freqMostra', tipo: 'freq', hab: 'f:' + f.id, contar: false, palavras: D.frequentes.slice(), graf: [], texto: FREQ.slice() });
 
+    // ------------------------------------------------------------ SEM PERGUNTA REPETIDA NA MESMA FASE
+    // Assinatura do item: tipo + chave + resposta (+ palavra). Dois itens iguais = a mesma pergunta para a criança.
+    const assinatura = (it) => [it.tipo, it.chave || '', it.certo === undefined ? '' : it.certo, it.palavra || '', it.alvoLetra || ''].join('|');
+    M.assinatura = assinatura;
+    /** Gera um item que ainda não saiu na fase (tenta várias vezes). Se não houver como variar, aceita repetir,
+        mas nunca igual ao item anterior. */
+    function novoUnico(jaFeitos, gerar, tentativas = 10) {
+      const vistos = new Set(jaFeitos.map(assinatura));
+      const ultimo = jaFeitos.length ? assinatura(jaFeitos[jaFeitos.length - 1]) : null;
+      let reserva = null;
+      for (let k = 0; k < tentativas; k++) {
+        const it = gerar(k); if (!it) continue;
+        const a = assinatura(it);
+        if (!vistos.has(a)) return it;
+        if (!reserva && a !== ultimo) reserva = it;
+      }
+      return reserva;
+    }
+    M.novoUnico = novoUnico;
+    /** Afasta itens iguais que ficaram vizinhos (ex.: revisão inserida ao lado de um item igual) */
+    function semVizinhosIguais(lista) {
+      const out = lista.slice();
+      for (let i = 1; i < out.length; i++) {
+        if (!out[i].tipo || assinatura(out[i]) !== assinatura(out[i - 1])) continue;
+        const j = out.findIndex((x, k) => k > i && x.tipo && assinatura(x) !== assinatura(out[i - 1]) && (k + 1 >= out.length || assinatura(out[k + 1]) !== assinatura(out[i])) && assinatura(out[k - 1]) !== assinatura(out[i]));
+        if (j > 0) [out[i], out[j]] = [out[j], out[i]];
+      }
+      return out;
+    }
+    M.semVizinhosIguais = semVizinhosIguais;
+
     // ------------------------------------------------------------ LIÇÃO (Eu mostro → Fazemos juntos → Agora é você)
     function itensDoSom(f, ctx, g, guiado) {
       const ehVog = VOGAIS5.includes(g) || g === 'Ã';
@@ -529,9 +605,10 @@
     G.licao = (f, ctx) => {
       const itens = []; const gs = f.g;
       gs.forEach((g) => itens.push(G.mostraSom(f, g)));
-      gs.forEach((g) => { for (let k = 0; k < (gs.length > 1 ? 1 : 2); k++) { const it = itensDoSom(f, ctx, g, true); if (it) { it.guiado = true; it.contar = false; itens.push(it); } } });
+      gs.forEach((g) => { for (let k = 0; k < (gs.length > 1 ? 1 : 2); k++) { const it = novoUnico(itens.filter((x) => x.tipo !== 'licao'), () => itensDoSom(f, ctx, g, true)); if (it) { it.guiado = true; it.contar = false; itens.push(it); } } });
       const ind = [];
-      for (let k = 0; k < f.n; k++) { const it = itensDoSom(f, ctx, gs[k % gs.length], false); if (it) ind.push(it); }
+      const guiados = itens.filter((x) => x.guiado);
+      for (let k = 0; k < f.n; k++) { const it = novoUnico(guiados.concat(ind), () => itensDoSom(f, ctx, gs[k % gs.length], false)); if (it) ind.push(it); }
       itens.push({ ui: 'marco', tipo: 'licao', texto: [], graf: [], contar: false, fala: 'agoraVoce', hab: 'f:' + f.id });
       itens.push.apply(itens, misturarRevisao(f, ctx, ind));
       gs.forEach((g) => { if (TRACOS_LETRAS.includes(g)) { const t = G.tracado(f, ctx, { g }); itens.push(t); } });
@@ -547,12 +624,14 @@
       const ind = [];
       for (let k = 0; k < f.n * 3 && ind.length < f.n; k++) {
         const tipo = r.itens[k % r.itens.length];
-        let it = null;
         const filtro = (w) => r.tags.some((t) => w.g.includes(t));
-        if (tipo === 'somS') it = G.somS(f, ctx);
-        else if (tipo === 'leia') it = G.leiaEncontre(f, ctx, { filtro });
-        else if (tipo === 'escrita') it = G.escrita(f, ctx, { regra: f.regra });
-        else if (tipo === 'perdida') it = G.letraPerdida(f, ctx, { opcoes: r.opcoesPerdida, filtro, grafTag: r.tags[0] });
+        const it = novoUnico(ind, () => {
+          if (tipo === 'somS') return G.somS(f, ctx);
+          if (tipo === 'leia') return G.leiaEncontre(f, ctx, { filtro });
+          if (tipo === 'escrita') return G.escrita(f, ctx, { regra: f.regra });
+          if (tipo === 'perdida') return G.letraPerdida(f, ctx, { opcoes: r.opcoesPerdida, filtro, grafTag: r.tags[0] });
+          return null;
+        });
         if (it) ind.push(it);
       }
       return itens.concat(misturarRevisao(f, ctx, ind));
@@ -565,14 +644,17 @@
       const ind = [];
       for (let k = 0; ind.length < f.n && k < f.n * 4; k++) {
         const tipo = mix[k % mix.length];
-        let it = null;
-        if (tipo === 'somInicial') {
-          if (f.mundo === 1) it = G.somInicial(f, ctx, { modo: 'silaba' });
-          else { const gs = VOGAIS5.concat(CONS_SIMPLES).filter((g) => ens.has(g) && D.palavras.some((w) => w.ini === g)); it = G.somInicial(f, ctx, { modo: 'som', g: escolher(gs) }); }
-        } else if (tipo === 'cacaSom') it = G.cacaSom(f, ctx, { modo: silabasCV(f.idx).length >= 3 ? 'silaba' : 'vogal' });
-        else if (tipo === 'palmas') it = G.palmas({ id: f.id, idx: f.idx, mundo: f.mundo, cfg: { min: 1, max: 4 } }, ctx);
-        else if (tipo === 'fatiador') it = G.fatiador(f, ctx);
-        else if (G[tipo]) it = G[tipo](f, ctx, {});
+        const it = novoUnico(ind, () => {
+          if (tipo === 'somInicial') {
+            if (f.mundo === 1) return G.somInicial(f, ctx, { modo: 'silaba' });
+            const gs = VOGAIS5.concat(CONS_SIMPLES).filter((g) => ens.has(g) && D.palavras.some((w) => w.ini === g)); return G.somInicial(f, ctx, { modo: 'som', g: escolher(gs) });
+          }
+          if (tipo === 'cacaSom') return G.cacaSom(f, ctx, { modo: silabasCV(f.idx).length >= 3 ? 'silaba' : 'vogal' });
+          if (tipo === 'palmas') return G.palmas({ id: f.id, idx: f.idx, mundo: f.mundo, cfg: { min: 1, max: 4 } }, ctx);
+          if (tipo === 'fatiador') return G.fatiador(f, ctx);
+          if (G[tipo]) return G[tipo](f, ctx, {});
+          return null;
+        });
         if (it) ind.push(it);
       }
       return ind;
@@ -593,7 +675,8 @@
         case 'c': return G.palmas(Object.assign({}, fx, { cfg: { min: 1, max: 5 } }), ctx, { foco: v });
         case 'e': return W[v] ? G.escrita(fx, ctx, { foco: v }) : null;
         case 'fr': return G.frase(fx, ctx, { foco: Number(v) });
-        case 'm': return G.tirar(fx, ctx, { foco: v });
+        case 'm': return v.includes('>') ? G.trocar(fx, ctx, { foco: v }) : G.tirar(fx, ctx, { foco: v });
+        case 'sj': case 'sc': return W[v] && W[v].fon ? G.sons(fx, ctx, { foco: v, modo: pref === 'sj' ? 'juntar' : 'contar' }) : null;
         case 'fq': return M.freqEnsinadas(f.idx) ? G.freq(fx, ctx, { foco: v }) : null;
         case 'd': return W[v] && M.decodavelP(W[v], f.idx) ? G.ditado(fx, ctx, { foco: v }) : null;
         case 'lp': return W[v] ? G.leiaEncontre(fx, ctx, { foco: v }) : null;
@@ -632,8 +715,9 @@
         }
       }
       const out = itens.slice();
-      rev.forEach((it) => { const pos = 1 + Math.floor(R() * out.length); out.splice(pos, 0, it); });
-      return out;
+      const vistos = new Set(itens.map(assinatura));
+      rev.forEach((it) => { const a = assinatura(it); if (vistos.has(a)) return; vistos.add(a); const pos = 1 + Math.floor(R() * out.length); out.splice(pos, 0, it); });
+      return semVizinhosIguais(out);
     }
     M.misturarRevisao = misturarRevisao;
 
@@ -647,13 +731,13 @@
       if (f.tipo === 'guardiao') return misturarRevisao(f, ctx, G.guardiao(f, ctx));
       if (f.tipo === 'freq') {
         const it = [G.mostraFreq(f)]; const ind = [];
-        for (let k = 0; k < f.n; k++) ind.push(G.freq(f, ctx));
+        for (let k = 0; k < f.n; k++) { const x = novoUnico(ind, () => G.freq(f, ctx)); if (x) ind.push(x); }
         return it.concat(misturarRevisao(f, ctx, ind));
       }
       if (f.tipo === 'memoria' || f.tipo === 'bingo') return [G[f.tipo](f, ctx)];
       const ind = [];
-      for (let k = 0; k < f.n * 3 && ind.length < f.n; k++) { const it = G[f.tipo](f, ctx, {}); if (it) ind.push(it); }
-      if (f.tipo === 'microfone' || f.tipo === 'tracado') return ind;
+      for (let k = 0; k < f.n * 3 && ind.length < f.n; k++) { const it = novoUnico(ind, () => G[f.tipo](f, ctx, {})); if (it) ind.push(it); }
+      if (f.tipo === 'microfone' || f.tipo === 'tracado') return semVizinhosIguais(ind);
       return misturarRevisao(f, ctx, ind);
     };
     M.G = G;
@@ -755,6 +839,9 @@
       if (idx === 0) return true;
       const f = D.fases[idx];
       if (perfil.liberadas.includes(f.id)) return true;
+      if (perfil.fases[f.id]) return true;   // já jogada (fases novas inseridas numa versão nova não trancam o que a criança já tinha aberto)
+      // a criança já passou desta parte do mapa: fase nova inserida antes de fases que ela já jogou fica aberta
+      if (D.fases.some((x, i) => i > idx && perfil.fases[x.id])) return true;
       const ant = perfil.fases[D.fases[idx - 1].id];
       return !!(ant && ant.dominada);
     };

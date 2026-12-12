@@ -27,7 +27,7 @@ Uso:
 """
 import argparse, asyncio, io, json, os, re, shutil, subprocess, sys, time, urllib.request, urllib.parse, wave
 
-VERSAO_GERADOR = 3   # (a palavra silabada e o novo recorte das consoantes não exigem refazer o banco)
+VERSAO_GERADOR = 3   # (v1.5: E/O fechados nas sílabas isoladas e símbolos do Azure corrigidos → regerar os tipos silaba e silabado)
 VOZ_NH = 'pt-BR-ThalitaMultilingualNeural'   # voz usada só nas sílabas com NH (motor azure)
 RAIZ = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(RAIZ, 'ferramentas'))
@@ -50,7 +50,7 @@ VOGAL_TTS_ALT = {'Ã': ['ã', 'ãã', 'lã'], 'Á': ['á', 'aah'], 'Ê': ['ê', 
 # ----------------------------------------------------------------------------- grafia pronunciável (igual ao nucleo.js → pronunciavel)
 MONO_OK = {'SOL', 'MAR', 'MEL', 'SAL', 'GOL', 'PÃO', 'MÃO', 'PÉ', 'CHÁ', 'REI', 'BOI', 'PAU', 'BAÚ', 'TREM', 'FLOR', 'LUZ', 'PAZ', 'NÓS', 'VOZ', 'DOR', 'COR', 'MAL', 'MIL', 'SIM', 'NÃO', 'UM', 'COM', 'TEM', 'SÃO'}
 VOG = 'AEIOUÁÉÍÓÚÂÊÔÃÕÀ'
-AGUDO = {'A': 'Á', 'E': 'É', 'I': 'Í', 'O': 'Ó', 'U': 'Ú'}
+AGUDO = {'A': 'Á', 'E': 'Ê', 'I': 'Í', 'O': 'Ô', 'U': 'Ú'}   # sílaba isolada: E e O fechados, como se fala no Brasil (TO = "tô")
 CIRC = {'A': 'Â', 'E': 'Ê', 'O': 'Ô', 'I': 'Í', 'U': 'Ú'}
 def pronunciavel(silaba, fechado=False):
     S = silaba.upper()
@@ -74,13 +74,14 @@ def candidatos_silaba(s):
 
 # ----------------------------------------------------------------------------- pronúncia fonética (IPA) para o Azure
 # Com o Azure, cada sílaba e fonema é enviado como <phoneme alphabet="ipa">: a voz diz EXATAMENTE esses sons,
-# então nada sai soletrado ("nha" nunca vira "ene agá a"). Pronúncia de cartilha: bá-bé-bí-bó-bú.
+# então nada sai soletrado ("nha" nunca vira "ene agá a"). Pronúncia de cartilha do Brasil: bá-bê-bí-bô-bú
+# (E e O fechados; aberto só com acento escrito: PÉ, PÓ).
 IPA_MONO = {'sol': 'sɔw', 'mar': 'maɾ', 'mel': 'mɛw', 'sal': 'saw', 'gol': 'ɡɔw', 'flor': 'floɾ', 'trem': 'tɾẽj̃', 'tem': 'tẽj̃',
             'com': 'kõ', 'um': 'ũ', 'rei': 'ʁej', 'boi': 'boj', 'pau': 'paw', 'cor': 'koɾ', 'dor': 'doɾ', 'mal': 'maw', 'mil': 'miw',
             'sim': 'sĩ', 'não': 'nɐ̃w̃', 'são': 'sɐ̃w̃', 'pão': 'pɐ̃w̃', 'mão': 'mɐ̃w̃', 'luz': 'lus', 'paz': 'pas', 'voz': 'vɔs', 'nós': 'nɔs'}
 _ONSET = ['ch', 'lh', 'nh', 'qu', 'gu', 'ss', 'rr', 'sc', 'br', 'bl', 'cr', 'cl', 'dr', 'fr', 'fl', 'gr', 'gl', 'pr', 'pl', 'tr', 'tl', 'vr',
           'b', 'c', 'ç', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'w', 'x', 'y', 'z']
-_VOG = {'a': 'a', 'á': 'a', 'à': 'a', 'â': 'ɐ', 'ã': 'ɐ̃', 'e': 'ɛ', 'é': 'ɛ', 'ê': 'e', 'i': 'i', 'í': 'i', 'o': 'ɔ', 'ó': 'ɔ', 'ô': 'o',
+_VOG = {'a': 'a', 'á': 'a', 'à': 'a', 'â': 'ɐ', 'ã': 'ɐ̃', 'e': 'e', 'é': 'ɛ', 'ê': 'e', 'i': 'i', 'í': 'i', 'o': 'o', 'ó': 'ɔ', 'ô': 'o',
         'õ': 'õ', 'u': 'u', 'ú': 'u', 'ü': 'u'}
 _NASAL = {'a': 'ɐ̃', 'ɐ': 'ɐ̃', 'ɛ': 'ẽ', 'e': 'ẽ', 'i': 'ĩ', 'ɔ': 'õ', 'o': 'õ', 'u': 'ũ'}
 _BASE = {'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'é': 'e', 'ê': 'e', 'í': 'i', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ú': 'u'}
@@ -477,7 +478,7 @@ class MotorAzure:
         elif texto.startswith('ipa:'):  # pronúncia exata: "ipa:ˈɲa|nhá"
             import unicodedata
             ipa, _, graf = texto[4:].partition('|')
-            ipa = unicodedata.normalize('NFD', ipa)  # o Azure só aceita o til combinante (ĩ → i + ◌̃)
+            ipa = SIL.ipa_azure(ipa)  # símbolos do conjunto pt-BR do Azure (R forte = x, ɐ → a, til combinante, g comum)
             # vogal nasal SOZINHA ("ã", "en") sai muda no Azure; dobrada ("ãã") sai audível e limpa
             nu = ipa.replace('ˈ', '').replace('ː', '')
             if len(nu) == 2 and nu[1] == '\u0303': ipa = 'ˈ' + nu + nu
@@ -690,6 +691,17 @@ def principal():
         elif a.motor == 'azure' and k not in PRON and ipa_silaba(it['texto']):
             cands = ['ipa:' + ipa_silaba(it['texto']) + '|' + pronunciavel(it['texto'])] + cands
         escolhido = None
+        ipa_s = ipa_silaba(it['texto']) if a.motor == 'azure' and k not in PRON else None
+        if ipa_s and ipa_s.replace('ˈ', '').startswith('ʎ'):
+            # LH sozinho no começo da fala some ("lha" saía "ia"): fala "aˈʎa" e corta a vogal de apoio (ver silabado.py)
+            from xml.sax.saxutils import escape as _esc
+            ssml = "ssml:<phoneme alphabet='ipa' ph='" + _esc(SIL.ipa_azure('a' + ipa_s)) + "'>" + _esc(it['texto'].lower()) + '</phoneme>'
+            r = motor.sintetizar([('n', ssml, vn), ('l', ssml, vl)])
+            cortes = {q: SIL.cortar_portador(aparar_rel(r[q][0], r[q][1]), r[q][1]) for q in r}
+            if cortes.get('n') is not None:
+                registrar(k, cortes['n'], r['n'][1], 'azure-apoio', texto='a' + ipa_s)
+                if cortes.get('l') is not None: registrar(k + '_lento', cortes['l'], r['l'][1], 'azure-apoio', texto='a' + ipa_s)
+                continue
         for c in cands:
             r = motor.sintetizar([('n', c, vn), ('l', c, vl)])
             if 'n' not in r: continue
@@ -836,12 +848,32 @@ def principal():
                 if not ipas: revisar.append(f"{it['chave']}  (sem pronúncia automática: escreva em ferramentas/pronuncia_palavras.json)"); continue
                 lote.append((it['chave'], 'ssml:' + SIL.ssml_silabado(ipas, it['silabas']), vn)); info[it['chave']] = (it, ipas)
             res = motor.sintetizar(lote)
+            # sem as pausas esperadas: tenta de novo com pausas mais longas
+            refazer = [k for k, (x, taxa, _) in res.items() if not SIL.dividir(aparar_rel(x, taxa), taxa, len(info[k][0]['silabas']))]
+            if refazer:
+                res2 = motor.sintetizar([(k, 'ssml:' + SIL.ssml_silabado(info[k][1], info[k][0]['silabas'], 750), vn) for k in refazer])
+                res.update(res2)
+            # sílabas de início fraco (R fraco, LH, NH): faladas com a vogal anterior da palavra e recortadas (ver silabado.py)
+            port = [(k, j) for k in res for j in range(len(info[k][1])) if SIL.precisa_portador(info[k][1], j)]
+            rp = motor.sintetizar([(f'{k}#{j}', 'ssml:' + SIL.ssml_portador(info[k][1], j, info[k][0]['silabas']), vn) for k, j in port]) if port else {}
             for k, (x, taxa, _) in res.items():
                 it, ipas = info[k]; n = len(it['silabas'])
                 partes = SIL.dividir(aparar_rel(x, taxa), taxa, n)
-                registrar(k, x, taxa, 'azure-silabado', dict(silabas=n, ipa=ipas, **({} if partes else {'suspeito': True})), texto=' · '.join(ipas))
                 if not partes:
+                    registrar(k, x, taxa, 'azure-silabado', dict(silabas=n, ipa=ipas, suspeito=True), texto=' · '.join(ipas))
                     revisar.append(f"{k}  (não achou {n - 1} pausa(s) entre as sílabas; o jogo usa as sílabas isoladas)"); continue
+                partes = [aparar_rel(pj, taxa) for pj in partes]
+                trocadas = []
+                for j in range(n):
+                    if f'{k}#{j}' not in rp: continue
+                    xp, tp, _ = rp[f'{k}#{j}']
+                    y = SIL.cortar_portador(aparar_rel(xp, tp), tp) if tp == taxa else None
+                    if y is not None and len(y) > taxa * .12: partes[j] = y; trocadas.append(j)
+                    else: revisar.append(f"{k}  (sílaba {j + 1} de início fraco: o recorte com a vogal de apoio falhou; ficou a sílaba da fala pausada)")
+                # a palavra silabada inteira é refeita com os mesmos pedaços (o Junta-Junta toca exatamente o que a criança ouve ao tocar cada sílaba)
+                pausa = np.zeros(int(taxa * .45), 'float32')
+                xs = np.concatenate([np.concatenate([pj.astype('float32'), pausa]) if j < n - 1 else pj.astype('float32') for j, pj in enumerate(partes)])
+                registrar(k, xs, taxa, 'azure-silabado', dict(silabas=n, ipa=ipas, **({'apoio': trocadas} if trocadas else {})), texto=' · '.join(ipas))
                 base = k[len('silabado_'):]
                 for j, pj in enumerate(partes): registrar(f'silpal_{base}_{j}', pj, taxa, 'azure-silabado', dict(de=k), texto=ipas[j])
             print(f'  {min(i + 40, len(sb))}/{len(sb)}  ({time.time() - t0:.0f}s)'); salvar_manifest()

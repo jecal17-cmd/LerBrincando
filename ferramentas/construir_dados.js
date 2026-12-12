@@ -26,6 +26,32 @@ const palavras = linhas.map((l) => {
     rima: N.chaveRima(silabas), ini: N.somInicial(silabas, p)
   };
 });
+// 2b) Sons (fonemas) da palavra, para o Robô dos Sons. Só palavras de vogais e consoantes CONTÍNUAS (sons que dá para
+//     esticar sem distorcer: mmm, sss, fff...) em sílabas simples. O som segue a fala do Brasil: S entre vogais = Z,
+//     vogal final átona E → I e O → U (MOLE = M-Ó-L-I), pretônicas fechadas; E/O tônicos sem acento vêm da tabela
+//     ferramentas/pronuncia_palavras.json (sem a informação, a palavra fica de fora).
+const PRON = JSON.parse(fs.readFileSync(path.join(__dirname, 'pronuncia_palavras.json'), 'utf8'));
+const CONT = { F: 'F', V: 'V', M: 'M', N: 'N', L: 'L', S: 'S', Z: 'Z', J: 'J', X: 'X', CH: 'X', NH: 'NH', LH: 'LH' };
+const VOG_AC = { 'Á': 'A', 'É': 'É', 'Ê': 'Ê', 'Í': 'I', 'Ó': 'Ó', 'Ô': 'Ô', 'Ú': 'U' };
+function fonemasDaPalavra(p, silabas, tags) {
+  if (tags.includes('X_VARIOS') || tags.includes('H')) return null;
+  const t = N.tonica(silabas); const out = [];
+  for (let i = 0; i < silabas.length; i++) {
+    const m = /^(CH|NH|LH|[FVMNLSZJX])?([AEIOUÁÉÍÓÚÊÔ])$/.exec(silabas[i]);
+    if (!m) return null;
+    if (m[1]) out.push(m[1] === 'S' && i > 0 ? 'Z' : CONT[m[1]]);
+    let v = m[2];
+    if (VOG_AC[v]) v = VOG_AC[v];
+    else if (i === t) {
+      if (v === 'E' || v === 'O') { const q = (PRON.vogal || {})[p]; if (!q) return null; v = { 'é': 'É', 'ê': 'Ê', 'ó': 'Ó', 'ô': 'Ô' }[q]; if (!v) return null; }
+    } else if (i > t && i === silabas.length - 1) v = { E: 'I', O: 'U' }[v] || v;
+    else v = { E: 'Ê', O: 'Ô' }[v] || v;
+    out.push(v);
+  }
+  return out;
+}
+palavras.forEach((w) => { const f = fonemasDaPalavra(w.p, w.s, w.g); if (f) w.fon = f; });
+
 const porRima = {};
 palavras.forEach((w) => { (porRima[w.rima] = porRima[w.rima] || []).push(w.p); });
 palavras.forEach((w) => {
@@ -45,5 +71,6 @@ fs.writeFileSync(path.join(__dirname, '..', 'data.js'), cab + 'window.DADOS = ' 
 fs.writeFileSync(path.join(__dirname, '..', 'data.json'), JSON.stringify(saida));
 const semMundo = palavras.filter((w) => w.mundo === null).map((w) => w.p);
 console.log('palavras:', palavras.length, '| fases:', F.fases.length, '| histórias:', F.historias.length);
+console.log('Robô dos Sons:', palavras.filter((w) => w.fon).map((w) => w.p + '=' + w.fon.join('')).join(' '));
 console.log('por mundo:', JSON.stringify(palavras.reduce((a, w) => { a[w.mundo] = (a[w.mundo] || 0) + 1; return a; }, {})));
 if (semMundo.length) console.log('SEM MUNDO (unidade não ensinada):', semMundo.join(', '));
