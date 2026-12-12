@@ -1,7 +1,7 @@
 /* Fonte de dados do Ler Brincando (editável). Rode:  node ferramentas/construir_dados.js
    para gerar data.js (JSON) com os campos derivados e verificados. */
 module.exports = {
-  versao: '1.5.0',
+  versao: '1.5.1',
 
   // ------------------------------------------------------------------ MUNDOS
   mundos: [
@@ -676,6 +676,7 @@ module.exports = {
     'Personagens, histórias e textos: originais, criados para este jogo.'
   ],
   changelog: [
+    '1.5.1 — Revisão do conteúdo: o E e o O das lições de vogais com som fechado, como se fala no Brasil. Figuras parecidas não aparecem mais juntas na mesma tela. Figuras novas para FILA, LIMÃO, BANDEIRA e CALÇA. Elogios e medalhas que servem para meninos e meninas. Par P/B sem PAU e BAÚ, que não soam como par.',
     '1.5.0 — Jogo novo no Mundo 3: Robô dos Sons (o robô fala a palavra som por som e você junta) e Conte os Sons. Memória: as cartas ficam abertas alguns segundos para você guardar onde está cada figura, depois viram. Troca-Troca: centenas de trocas novas e a palavra de partida nunca aparece como resposta. Some-Some sem a palavra NOVO (que não tinha figura). Histórias: a figura da resposta só aparece depois que você responde. A mesma pergunta não volta seguida na fase. Ao tocar numa sílaba, ela soa como naquela palavra. Sílabas sozinhas com E e O fechados, como se fala no Brasil (TO = tô).',
     '1.4.13 — Efeitos sonoros novos (acerto, erro, estrela, moeda, baú, subiu de nível, página, palma e clique) e música de fundo própria para o mapa e para cada um dos 8 mundos, com volume baixo, fusão suave no loop e abaixando quando a voz fala.',
     '1.4.12 — Sons das letras S, F, X, M, N, L, V, Z e J regravados com voz natural (ElevenLabs): o S, o F e o X deixam de soar como chiado de rádio. R, NH, LH e as famílias de sílabas continuam iguais.',
