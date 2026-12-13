@@ -1,7 +1,8 @@
 """Pronúncia de cada sílaba DENTRO da palavra (IPA), para a "palavra silabada" do Banco de Áudio.
 
 O som isolado de uma sílaba (silaba_ra = "RÁ", com R forte e tônica) não serve para todas as palavras:
-em PE-RA o R é fraco, em CA-SA o S soa Z, em GA-TO o O final soa U e em PE-RA o E é fechado.
+em PE-RA o R é fraco, em CA-SA o S soa Z e em PE-RA o E é fechado. O E e o O da sílaba final ficam fechados como se escrevem
+(GA-TO = "ga-tô", LEI-TE = "lei-tê"), sem virar "u"/"i": a criança está aprendendo a ler sílaba por sílaba.
 Aqui cada sílaba recebe a pronúncia que ela tem naquela palavra; só a sílaba tônica leva acento (ˈ).
 Regras do português do Brasil + tabela manual (ferramentas/pronuncia_palavras.json) para o que a escrita não diz
 (E/O abertos ou fechados na tônica, tônica irregular, X com som de KS)."""
@@ -50,8 +51,8 @@ def ipa_silaba_na_palavra(silabas, i, t, qual_tonica=None):
     if v in _ACENTUADA and v not in 'aeiou': nuc = _ACENTUADA[v]
     elif tonica_:
         nuc = {'a': 'a', 'i': 'i', 'u': 'u'}.get(v) or _TAB.get(qual_tonica or '', 'e' if v == 'e' else 'o')
-    elif pos and final and resto in ('', 's'):   # átona final aberta: A → ɐ, E → i, O → u (GA-TO = "ga-tu")
-        nuc = {'a': 'ɐ', 'e': 'i', 'o': 'u', 'i': 'i', 'u': 'u'}[v]
+    elif pos and final and resto in ('', 's'):   # átona final: E e O fechados como se escreve (GA-TO = "ga-tô",
+        nuc = {'a': 'ɐ', 'e': 'e', 'o': 'o', 'i': 'i', 'u': 'u'}[v]   # LEI-TE = "lei-tê"; antes era "tu"/"tchi", decisão do responsável em 12/12/2026)
     elif i == 0 and v == 'e' and on == '' and resto in ('s', 'x'):   # ES-CO-LA, ES-PE-LHO: "is"
         nuc = 'i'
     else:                 # pretônica (ou átona no meio): vogais fechadas

@@ -36,7 +36,8 @@
     }));
     Object.keys(D.fonemas).forEach((g) => { if (D.fonemas[g].tipo !== 'oclusiva') add('fonema', g, { continua: D.fonemas[g].tipo === 'continua' }); });
     Object.keys(D.nomesLetras).forEach((l) => add('nome', l, { fala: D.nomesLetras[l] }));
-    const frases = [].concat(Object.values(D.falas), Object.values(D.instrucoes), Object.values(D.dicasTipo), Object.values(D.dicasPares), Object.values(D.dicasFonema));
+    const frases = [].concat(Object.values(D.falas), Object.values(D.instrucoes), Object.values(D.dicasTipo), Object.values(D.dicasPares));
+    Object.values(D.dicasFonema).forEach((t) => N.pedacosDica(t).forEach((p) => { if (p.f) frases.push(p.f); })); // os {sons} já são fonemas da lista
     Object.values(D.regras).forEach((r) => { frases.push(r.explica, r.titulo); });
     Object.values(D.elogios).forEach((l) => l.forEach((e) => frases.push(e)));
     Object.values(D.elogiosEspecificos).forEach((l) => l.forEach((t) => t.forEach((p) => { if (!/^\{/.test(p)) frases.push(p); })));

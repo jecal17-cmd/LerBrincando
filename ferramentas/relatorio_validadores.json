@@ -1,6 +1,6 @@
 {
- "geral": "APROVADO",
- "data": "2026-12-12T20:12:13.803Z",
+ "geral": "REPROVADO",
+ "data": "2026-12-12T23:43:56.428Z",
  "relatorio": [
   {
    "id": "V1",
@@ -14,7 +14,7 @@
    "nome": "Decodificabilidade das fases",
    "status": "APROVADO",
    "detalhes": [],
-   "resumo": "2880 usos de palavras escritas verificados em 4 gerações"
+   "resumo": "2842 usos de palavras escritas verificados em 4 gerações"
   },
   {
    "id": "V3",
@@ -122,7 +122,7 @@
    "nome": "Pares mínimos",
    "status": "APROVADO",
    "detalhes": [],
-   "resumo": "14 pares; P/B, T/D, F/V, C/G, S/Z, X/J"
+   "resumo": "13 pares; P/B, T/D, F/V, C/G, S/Z, X/J"
   },
   {
    "id": "V5",
@@ -164,14 +164,45 @@
    "nome": "Simulação de jogador",
    "status": "APROVADO",
    "detalhes": [],
-   "resumo": "Bot 100%: concluiu 95/95 fases em 95 jogadas. Bot 90%: chegou à fase final (concluiu) em 130 jogadas (rejogando quando < 85%). Bot 50%: 34 andaimes, 4 reduções de dificuldade (nível máx. 2), máx. 4 tentativas por item, parou por domínio < 85% na fase 1.1 com a fase sempre rejogável e revisão oferecida (sem beco sem saída)."
+   "resumo": "Bot 100%: concluiu 95/95 fases em 95 jogadas. Bot 90%: chegou à fase final (concluiu) em 135 jogadas (rejogando quando < 85%). Bot 50%: 34 andaimes, 4 reduções de dificuldade (nível máx. 2), máx. 4 tentativas por item, parou por domínio < 85% na fase 1.1 com a fase sempre rejogável e revisão oferecida (sem beco sem saída)."
   },
   {
    "id": "V11",
    "nome": "Cobertura do Banco de Áudio",
-   "status": "APROVADO",
-   "detalhes": [],
-   "resumo": "1632 necessários · 4363 no manifest"
+   "status": "REPROVADO",
+   "detalhes": [
+    "ausente: frase_esta_e1_a_letra",
+    "ausente: frase_o_som_dela_e1",
+    "ausente: frase_com_um_chapeuzinho_o_til_o_som_dela_e1",
+    "ausente: frase_abra_bem_a_boca_como_quem_vai_ef0315d5",
+    "ausente: frase_sorria_um_pouquinho_e_fale",
+    "ausente: frase_abrindo_mais_a_boca_vira",
+    "ausente: frase_como_em_cafe1",
+    "ausente: frase_fac1a_um_sorriso_bem_grande",
+    "ausente: frase_fac1a_a_boca_redondinha",
+    "ausente: frase_abrindo_mais_vira",
+    "ausente: frase_como_em_vovo1",
+    "ausente: frase_fac1a_biquinho_como_quem_vai_m_95fe997d",
+    "ausente: frase_esse_som_sai_tambe1m_pelo_nari_514d9c78",
+    "ausente: frase_encoste_os_dentes_de_cima_no_l_112b8f3",
+    "ausente: frase_igual_ao_f_mas_com_a_garganta_c2295f3",
+    "ausente: frase_feche_os_la1bios_e_cantarole_c_897a2b71",
+    "ausente: frase_encoste_a_li1ngua_atra1s_dos_d_7ae2c3da",
+    "ausente: frase_encoste_a_pontinha_da_li1ngua_84e22782",
+    "ausente: frase_dentes_quase_fechados_sopre_co_115d008a",
+    "ausente: frase_como_o_s_mas_com_a_garganta_vi_ceb2d635",
+    "ausente: frase_fac1a_biquinho_e_vibre_a_garganta",
+    "ausente: frase_fac1a_biquinho_e_pec1a_sile2ncio",
+    "ausente: frase_feche_os_la1bios_e_solte_um_so_8b0f2333",
+    "ausente: frase_feche_os_la1bios_e_solte_com_a_9925321",
+    "ausente: frase_a_ponta_da_li1ngua_bate_atra1s_2d127287",
+    "ausente: frase_a_li1ngua_bate_atra1s_dos_dent_834de1aa",
+    "ausente: frase_o_fundo_da_li1ngua_bate_la1_at_c55ae36e",
+    "ausente: frase_como_em_casa",
+    "ausente: frase_o_fundo_da_li1ngua_bate_la1_at_7240dbdd",
+    "ausente: frase_como_em_gato"
+   ],
+   "resumo": "1641 necessários · 4371 no manifest"
   },
   {
    "id": "V12",

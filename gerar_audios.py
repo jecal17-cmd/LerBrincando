@@ -163,6 +163,16 @@ def ler_dados():
         txt = f.read()
     return json.loads(txt[txt.index('{'):txt.rindex('}') + 1])
 
+def pedacos_dica(texto):
+    """Igual a pedacosDica() do nucleo.js: 'fale: {Ê}. Vira: {É}' → [('f', 'fale:'), ('som', 'Ê'), ('f', 'Vira:'), ('som', 'É')]"""
+    out = []
+    for i, p in enumerate(re.split(r'\{([^}]+)\}', texto or '')):
+        if i % 2: out.append(('som', p)); continue
+        t = re.sub(r'^[\s.,;:!?]+', '', p).strip()
+        if t: out.append(('f', t))
+    return out
+
+
 # ----------------------------------------------------------------------------- lista de áudios (espelha validadores.js → listaAudios)
 def lista_audios(D):
     itens = {}
@@ -208,7 +218,9 @@ def lista_audios(D):
     for g, f in D['fonemas'].items():
         if f['tipo'] != 'oclusiva': add('fonema', g, continua=(f['tipo'] == 'continua'))
     for l, n in D['nomesLetras'].items(): add('nome', l, fala=n)
-    frases = list(D['falas'].values()) + list(D['instrucoes'].values()) + list(D['dicasTipo'].values()) + list(D['dicasPares'].values()) + list(D['dicasFonema'].values())
+    frases = list(D['falas'].values()) + list(D['instrucoes'].values()) + list(D['dicasTipo'].values()) + list(D['dicasPares'].values())
+    for t in D['dicasFonema'].values():
+        frases += [v for tipo, v in pedacos_dica(t) if tipo == 'f']   # os {sons} já são fonemas da lista (oclusivas: sons_sinteticos.py)
     for r in D['regras'].values(): frases += [r['explica'], r['titulo']]
     for l in D['elogios'].values(): frases += l
     for l in D['elogiosEspecificos'].values():

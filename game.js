@@ -211,8 +211,10 @@
           const it = this.itemBanco(seg, opc.lento);
           if (it) {
             await despejar(); if (meu !== this.token) return false;
-            if (tocouAntes) await dormir(respiro);
-            await this.tocarArquivo('audio/' + it.arquivo, meu, opc.lento && !this.manifest.itens[this.chave(seg, true)] ? 0.85 : 1);
+            // devagar = versão _lento gravada (se houver) ou mais pausa entre os sons. Nunca toca mais lento:
+            // esticar o arquivo deixava a voz grave e robótica.
+            if (tocouAntes) await dormir(opc.lento ? Math.max(respiro, 300) : respiro);
+            await this.tocarArquivo('audio/' + it.arquivo, meu);
             tocouAntes = true; continue;
           }
           const t = this.textoTTS(seg);

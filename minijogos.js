@@ -659,7 +659,7 @@
   // ======================================================================
   MJ.mostra = async (item, ctx) => {
     const g = item.g; const f = item.fonema || {};
-    const dica = el('div', { class: 'bolha' }, item.dica || '');
+    const dica = el('div', { class: 'bolha' }, N.dicaTela(item.dica || ''));
     const ex = el('div', { class: 'acoes' });
     (item.exemplos || []).forEach((p) => { const w = Motor.W[p]; const b = el('button', { class: 'opcao', type: 'button', style: { minWidth: '110px' }, 'aria-label': 'exemplo ' + p }, fig(w.e), rotulo(p, Store.cfg.nomesFiguras === 'nunca' ? 'nunca' : 'sempre')); b.onclick = () => falar([S.p(p)]); ex.append(b); });
     const cont = el('button', { class: 'btn pri grande', type: 'button' }, '▶ Continuar');
@@ -667,9 +667,10 @@
     ctx.palco.append(el('div', { class: 'rotulo-etapa' }, '👀 ', D.falas.euMostro), letraGrande(g), dica, ex, el('div', { class: 'acoes' }, denovo, cont));
     const apresentar = async () => {
       const segs = [S.fala('euMostro')];
-      if (f.tipo === 'vogal') segs.push(S.f('Esta é a letra'), S.nome(g.replace(/[ÉÊ]/, 'E').replace(/[ÓÔ]/, 'O').replace('Ã', 'A')), S.f(g === 'Ã' ? 'com um chapeuzinho, o til. O som dela é' : 'O som dela é'), S.fon(g));
+      if (f.tipo === 'vogal') segs.push(S.fala('estaLetra'), S.nome(g.replace(/[ÉÊ]/, 'E').replace(/[ÓÔ]/, 'O').replace('Ã', 'A')), S.fala(g === 'Ã' ? 'somDelaTil' : 'somDela'), S.fon(g));
       else segs.push(S.fala('nomeLetra'), S.nome(g), S.fala('masSom'), S.fon(g));
-      if (item.dica) segs.push(S.pausa(300), S.f(item.dica));
+      // dica: o texto e o som de verdade (fonema do banco) no lugar da letra esticada
+      if (item.dica) { segs.push(S.pausa(300)); N.pedacosDica(item.dica).forEach((p) => segs.push(p.f ? S.f(p.f) : S.fon(p.som))); }
       await falar(segs);
       if (item.exemplos.length) { const s2 = [S.fala('exemplos')]; item.exemplos.forEach((p) => s2.push(S.pausa(250), S.p(p))); await falar(s2); }
     };
