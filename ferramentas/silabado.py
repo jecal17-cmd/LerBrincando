@@ -71,6 +71,11 @@ def ipa_silaba_na_palavra(silabas, i, t, qual_tonica=None):
         else: nuc = _NASAL.get(nuc, nuc)
         coda = 's' if resto.endswith('s') else ''
         resto = ''
+    # Tônica antes de M, N ou NH na sílaba seguinte: no Brasil a vogal sai pelo nariz (CA-MA = "cã-ma",
+    # BA-NA-NA = "ba-nã-na", CAS-TA-NHA = "cas-tã-nha"). Sem isso a sílaba isolada não soa como dentro da palavra.
+    # Só A, E e O: no I e no U a diferença quase não se ouve e a sílaba isolada ficava estranha.
+    if tonica_ and not glide and not coda and resto == '' and nuc in ('a', 'ɐ', 'e', 'ɛ', 'o', 'ɔ') and re.match('(nh|m|n)[aeiouáéíóúâêôãõ]', nxt):
+        nuc = _NASAL[nuc]
     for ch in resto:
         if ch in 'sz':
             if not (nxt[:1] == 's'): coda += 's'        # OS-SO: o S dobrado soa uma vez só

@@ -1,7 +1,7 @@
 /* Ler Brincando — data.js (GERADO por ferramentas/construir_dados.js — edite a fonte e rode o script)
    Banco de palavras, fases, histórias, elogios, falas e regras. Formato JSON para o gerar_audios.py ler. */
 window.DADOS = {
- "versao": "1.5.2",
+ "versao": "1.5.3",
  "mundos": [
   {
    "id": 1,
@@ -3229,6 +3229,7 @@ window.DADOS = {
   "Personagens, histórias e textos: originais, criados para este jogo."
  ],
  "changelog": [
+  "1.5.3 — Microfone no app Android: o Microfone Mágico e o teste de fluência agora gravam no celular (só depois que um adulto autoriza; a gravação fica no aparelho). Na palavra silabada, a sílaba forte antes de M, N ou NH sai pelo nariz, como dentro da palavra: CAS-TÃ-NHA, BA-NÃ-NA, CÃ-MA.",
   "1.5.2 — Sons mais naturais: P, B, T, D, C e G soam só a consoante (não mais PA-PE-PI-PO-PU). No Eu mostro, as dicas usam o som de verdade no lugar da letra esticada (o E não sai mais como I). Nada de voz esticada quando a Lili fala devagar. Na palavra silabada, o E e o O do fim ficam como se escrevem (GA-TO = ga-tô, LEI-TE = lei-tê).",
   "1.5.1 — Revisão do conteúdo: o E e o O das lições de vogais com som fechado, como se fala no Brasil. Figuras parecidas não aparecem mais juntas na mesma tela. Figuras novas para FILA, LIMÃO, BANDEIRA e CALÇA. Elogios e medalhas que servem para meninos e meninas. Par P/B sem PAU e BAÚ, que não soam como par.",
   "1.5.0 — Jogo novo no Mundo 3: Robô dos Sons (o robô fala a palavra som por som e você junta) e Conte os Sons. Memória: as cartas ficam abertas alguns segundos para você guardar onde está cada figura, depois viram. Troca-Troca: centenas de trocas novas e a palavra de partida nunca aparece como resposta. Some-Some sem a palavra NOVO (que não tinha figura). Histórias: a figura da resposta só aparece depois que você responde. A mesma pergunta não volta seguida na fase. Ao tocar numa sílaba, ela soa como naquela palavra. Sílabas sozinhas com E e O fechados, como se fala no Brasil (TO = tô).",
@@ -3668,5 +3669,5 @@ window.DADOS = {
   "H": 79,
   "X_VARIOS": 79
  },
- "geradoEm": "2026-12-12T23:43:49.462Z"
+ "geradoEm": "2026-12-13T11:38:54.864Z"
 };

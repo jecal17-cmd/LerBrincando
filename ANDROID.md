@@ -1,7 +1,7 @@
 # Publicar o Ler Brincando na Google Play
 
 O app Android é o próprio jogo empacotado com o [Capacitor](https://capacitorjs.com). Ele já leva **tudo dentro**
-(sons, imagens e fontes), funciona **sem internet** e não pede nenhuma permissão especial (nem microfone).
+(sons, imagens e fontes), funciona **sem internet** e só pede o microfone, para o Microfone Mágico e o teste de fluência (depois que um adulto autoriza; a gravação fica no aparelho).
 A internet só entra na compra da versão completa (seção 8) e, se a nuvem estiver configurada, na turma e nas estatísticas (`docs/NUVEM.md`).
 Para o iPhone e o iPad, veja [IOS.md](IOS.md).
 

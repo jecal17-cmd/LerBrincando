@@ -69,6 +69,7 @@ SEGURO E SEM DISTRAÇÕES
 - Sem a nuvem configurada em `config.js`: **não coleta** (o progresso fica só no aparelho).
 - Com a nuvem: coleta **opcional** de interações no app (estatísticas anônimas, para análise) e de nome do perfil e progresso
   (só quando a criança entra numa turma, para o professor). Nada é compartilhado com terceiros.
+- Microfone (v1.5.3): a voz gravada fica só no aparelho e não é enviada, então **não conta como coleta** de áudio. No Play Console, deixe "Áudio" sem marcar e mantenha a permissão de microfone explicada na declaração para famílias.
 - Os dados são criptografados em trânsito? **Sim** (HTTPS).
 - O usuário pode pedir a exclusão? **Sim**: "Sair da turma", desligar as estatísticas, "Zerar todos os dados" ou desinstalar o app.
 
@@ -76,7 +77,7 @@ SEGURO E SEM DISTRAÇÕES
 sexo, linguagem imprópria, drogas, jogos de azar, interação entre usuários e compartilhamento de localização; **sim** para compras digitais (versão completa).
 Resultado esperado: **Livre**.
 
-**Permissões**: `INTERNET` (imagem de reserva, turma e estatísticas opcionais) e `com.android.vending.BILLING` (compra da versão completa, adicionada pela biblioteca da Play). Não pede microfone, câmera, contatos nem localização.
+**Permissões**: `INTERNET` (imagem de reserva, turma e estatísticas opcionais) e `com.android.vending.BILLING` (compra da versão completa, adicionada pela biblioteca da Play). `RECORD_AUDIO` (microfone, só no Microfone Mágico e no teste de fluência, depois que um adulto autoriza em Configurações; a gravação fica no aparelho e não é enviada). Não pede câmera, contatos nem localização.
 
 ## Notas da versão (até 500)
 
