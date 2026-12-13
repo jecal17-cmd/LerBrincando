@@ -110,7 +110,13 @@
     if (!v.localService) n += 5;
     return n;
   }
-  const ALONGADO = { M: 'mmmmm', N: 'nnnnn', L: 'lllll', F: 'fffff', V: 'vvvvv', S: 'sssss', Z: 'zzzzz', X: 'chhhhh', J: 'jjjjj', NH: 'nhhhh', LH: 'lhhhh' };
+  const ALONGADO = { M: 'mmm', N: 'nnn', L: 'lll', F: 'fff', V: 'vvv', S: 'sss', Z: 'zzz', X: 'chhh', J: 'jjj', NH: 'nhh', LH: 'lhh' };
+  // Som das vogais: a fala natural do banco (a mesma do nome da letra), não o fonema isolado do Azure (IPA),
+  // que sai esticado e robótico; o "e" isolado (F2 ≈ 2650 Hz) soava como "i". E = é, como no nome da letra.
+  // Ê e Ã não têm fala natural no banco: continuam no fonema_*.
+  const VOGAL_NATURAL = { A: 'nome_a', E: 'nome_e', 'É': 'nome_e', I: 'nome_i', O: 'palavra_o2', 'Ô': 'palavra_o2', 'Ó': 'nome_o', U: 'nome_u' };
+  // Consoantes contínuas (M, S, F...): o arquivo é longo (até 1,8 s); toca só o começo, com fade, sem esticar.
+  const CONTINUA_MAX_MS = 600;
 
   const Som = {
     ctx: null, manifest: window.AUDIO_MANIFEST || null, vozes: [], voz: null, token: 0, falando: false, cache: new Map(), buffers: new Map(), avisoVoz: '', vozNatural: false, fonteAtual: null,
@@ -149,6 +155,7 @@
       if (!this.manifest || !this.manifest.itens) return null;
       // sílaba dentro de uma palavra: usa o recorte da palavra silabada (o som que ela tem NAQUELA palavra)
       if (seg.k === 'silaba' && seg.w && seg.i >= 0) { const sp = this.manifest.itens['silpal_' + N.slug(seg.w) + '_' + seg.i]; if (sp) return sp; }
+      if (seg.k === 'fonema' && VOGAL_NATURAL[seg.t]) { const v = this.manifest.itens[VOGAL_NATURAL[seg.t]]; if (v) return v; }
       const it = lento ? (this.manifest.itens[this.chave(seg, true)] || this.manifest.itens[this.chave(seg)]) : this.manifest.itens[this.chave(seg)];
       return it || null;
     },
@@ -214,7 +221,8 @@
             // devagar = versão _lento gravada (se houver) ou mais pausa entre os sons. Nunca toca mais lento:
             // esticar o arquivo deixava a voz grave e robótica.
             if (tocouAntes) await dormir(opc.lento ? Math.max(respiro, 300) : respiro);
-            await this.tocarArquivo('audio/' + it.arquivo, meu);
+            const curto = seg.k === 'fonema' && D.fonemas[seg.t] && D.fonemas[seg.t].tipo === 'continua' ? CONTINUA_MAX_MS : 0;
+            await this.tocarArquivo('audio/' + it.arquivo, meu, 1, curto);
             tocouAntes = true; continue;
           }
           const t = this.textoTTS(seg);
@@ -228,7 +236,7 @@
     },
     /** Toca um arquivo do banco. Em http(s) usa Web Audio (início exato, sem corte);
         em file:// usa o elemento <audio>. */
-    async tocarArquivo(src, meu, taxa = 1) {
+    async tocarArquivo(src, meu, taxa = 1, maxMs = 0) {
       if (this.ctx && location.protocol.startsWith('http')) {
         try {
           let buf = this.buffers.get(src);
@@ -240,9 +248,17 @@
             fonte.buffer = buf; fonte.playbackRate.value = taxa; g.gain.value = Store.cfg.volVoz;
             fonte.connect(g).connect(this.ctx.destination);
             this.fonteAtual = fonte;
-            const t = setTimeout(resolve, buf.duration / taxa * 1000 + 400);
+            const durS = maxMs ? Math.min(buf.duration / taxa, maxMs / 1000) : buf.duration / taxa;
+            const t = setTimeout(resolve, durS * 1000 + 400);
             fonte.onended = () => { clearTimeout(t); resolve(); };
-            fonte.start(this.ctx.currentTime + 0.02);
+            const t0 = this.ctx.currentTime + 0.02;
+            fonte.start(t0);
+            if (maxMs && durS < buf.duration / taxa) {
+              // corta com fade de 120 ms (sem estalo)
+              g.gain.setValueAtTime(Store.cfg.volVoz, t0 + durS - 0.12);
+              g.gain.linearRampToValueAtTime(0.0001, t0 + durS);
+              fonte.stop(t0 + durS + 0.01);
+            }
           });
         } catch (e) { /* cai para <audio> */ }
       }
@@ -250,9 +266,11 @@
         let a = this.cache.get(src);
         if (!a) { a = new Audio(src); a.preload = 'auto'; this.cache.set(src, a); }
         a.currentTime = 0; a.volume = Store.cfg.volVoz; a.playbackRate = taxa; if ('preservesPitch' in a) a.preservesPitch = true; this.audioAtual = a;
-        const fim = () => { a.removeEventListener('ended', fim); a.removeEventListener('error', fim); clearTimeout(seg); resolve(); };
+        let corte = null;
+        const fim = () => { a.removeEventListener('ended', fim); a.removeEventListener('error', fim); clearTimeout(seg); clearInterval(corte); if (maxMs) { a.pause(); a.volume = Store.cfg.volVoz; } resolve(); };
         a.addEventListener('ended', fim); a.addEventListener('error', fim);
-        const seg = setTimeout(fim, 20000);
+        const seg = setTimeout(fim, maxMs ? maxMs / taxa + 50 : 20000);
+        if (maxMs) { const ini = Date.now() + maxMs / taxa - 120; corte = setInterval(() => { const r = (Date.now() - ini) / 120; if (r > 0) a.volume = Math.max(0, Store.cfg.volVoz * (1 - r)); }, 20); }
         a.play().catch(() => fim());
       });
     },

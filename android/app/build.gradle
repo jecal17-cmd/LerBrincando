@@ -39,6 +39,13 @@ android {
         }
     }
     buildTypes {
+        // APK de teste: outro pacote (com.lerbrincando.app.teste), assinado com a chave de depuração e com o
+        // nome "Ler Brincando TESTE" (src/debug/res). Instala ao lado do app oficial, sem desinstalar.
+        // A compra pela Play não funciona nele: use o código de acesso.
+        debug {
+            applicationIdSuffix ".teste"
+            versionNameSuffix "-teste"
+        }
         release {
             if (temChave) signingConfig signingConfigs.release
             minifyEnabled false

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Só no APK de teste (debug): nome diferente para não confundir com o app oficial. -->
+<resources>
+    <string name="app_name">Ler Brincando TESTE</string>
+    <string name="title_activity_main">Ler Brincando TESTE</string>
+</resources>

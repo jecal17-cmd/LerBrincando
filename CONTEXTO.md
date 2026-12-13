@@ -1,6 +1,6 @@
 # Contexto do projeto (para retomar o trabalho)
 
-Atualizado em 12/12/2026.
+Atualizado em 13/12/2026.
 
 - **O que é:** jogo de alfabetização em português pelo método fônico, para crianças de 5 a 7 anos. Sem anúncios nem rastreadores. Mundos 1 e 2 grátis; versão completa pela Google Play ou pela licença da escola. Funciona no navegador, offline (PWA) e como app Android e iOS (Capacitor). O manual completo está no `LEIAME.md`; a estratégia de monetização, no `ESTRATEGIA.md` do projeto.
 - **Abertura (1.4.8):** `vinheta.js` mostra a vinheta da Bentevi Apps (a mesma dos outros apps): o bem-te-vi chega voando, pousa e canta; inteira na 1ª abertura do dia, 1,5 s nas outras, um toque pula. Fica fora com `?intro=0` e em testes automáticos; para ver no teste, `?vinheta=1`. Arte e prompts no repositório `feira-viva`, `docs/arte/vinheta/`.
@@ -22,8 +22,15 @@ Atualizado em 12/12/2026.
   - Eu mostro: `dicasFonema` sem letra esticada ("aaa", "êee", "mmm"); `{X}` na dica toca o `fonema_X` do banco (`N.pedacosDica`/`pedacos_dica`, `N.dicaTela` na tela). O Azure lia "êee" como "ê-i-i" (F1 ≈ 250 Hz medido). "Esta é a letra"/"O som dela é" viraram falas do banco (`estaLetra`, `somDela`, `somDelaTil`).
   - Fala lenta: o arquivo do banco não toca mais a 0,85× (ficava grave e robótico); devagar = versão `_lento` ou pausa maior.
   - Silabado: E/O átonos finais fechados (GA-TO = ga-tô, LEI-TE = lei-tê, sem "tchi"); Robô dos Sons idem (MOLE = M-Ó-L-Ê). A palavra inteira continua natural.
-  - Banco: 30 falas novas + 178 silabados (e seus `silpal_*`) listados em `audio/revisar.txt`; rodar o fluxo Banco de Áudio com tipos `silabado,frase` e chaves `revisar`. Até lá a V11 reprova e essas falas saem na voz do navegador.
-- **Versão atual:** 1.5.2.
+  - Banco: 30 falas novas + 178 silabados (e seus `silpal_*`) gerados no Azure pelo fluxo Banco de Áudio (tipos `silabado,frase`, chaves `revisar`) em 13/12/2026 00:15 UTC (commit `6a247152`); os 208 sons conferidos em `audio/`, `audio/revisar.txt` vazio. Falta ouvi-los (Área dos Pais → Banco de Áudio).
+  - Integrada ao `main` em 12/12/2026 (merge `3640d505`, tag `v1.5.2`), junto com a v1.5.1 (PR #32, feita em outra sessão do Claude).
+- **AAB final (1.5.2):** `ler-brincando-play-50.aab` (versionCode 50), no artefato `ler-brincando-android-50` da execução nº 50 do fluxo App Android (tag `v1.5.2`, 13/12/2026, sucesso, testes V1–V12 e funcionais aprovados; artefato expira em 12/01/2027): https://github.com/jecal17-cmd/LerBrincando/actions/runs/49046189381. Contém v1.5.0, v1.5.1, v1.5.2 e os áudios do Azure. Ramos antigos fora dele e dispensáveis: `so-compra-unica-v1.4.11` (já aplicado no `config.js`), `audio-licenciado-4`, `audio-licenciado-5`, `voz-thalita`, `fonemas-francisca`, `corrige-fluxo-android`. Próximo passo: ouvir os sons novos no APK de teste do mesmo artefato e enviar o AAB à Play.
+- **v1.5.3 (13/12/2026, ramo `sons-naturais-1.5.3`, pedido do responsável depois de instalar o AAB 50: "o E soa como I" e "letras esticadas e robóticas"):** correção só no código, sem gravar nada.
+  - Vogais: `VOGAL_NATURAL` em `game.js` (`Som.itemBanco`) toca a fala natural do banco no lugar do `fonema_*` isolado do Azure (IPA, esticado; o `fonema_e` tem F2 ≈ 2650 Hz e soava "i"): A/E/É/I/Ó/U = `nome_*`, O/Ô = `palavra_o2`. O E passou a soar "é" (como o nome da letra), o que contraria o E fechado da v1.5.1. Ê e Ã continuam no `fonema_*`, porque não há fala natural deles no banco.
+  - Dica do E: "Sorria um pouquinho e fale: {É}, como em CAFÉ." (saiu o {Ê}).
+  - Consoantes contínuas (M N L F V S Z X J): `CONTINUA_MAX_MS = 600`; `tocarArquivo(src, meu, taxa, maxMs)` corta com fade de 120 ms (Web Audio e `<audio>`). `ALONGADO` da voz do navegador encurtado.
+  - APK de teste instalável ao lado do oficial: `debug` com `applicationIdSuffix ".teste"` (pacote `com.lerbrincando.app.teste`, chave de depuração) e nome "Ler Brincando TESTE" (`android/app/src/debug/res/values/strings.xml`). A compra pela Play não funciona nele (use o código de acesso).
+- **Versão atual:** 1.5.3 (em teste; a Play está com a 1.5.2).
 - **Versão anterior:** 1.4.13 (efeitos sonoros e músicas por mundo do ElevenLabs; 1.4.12: sons de S F X M N L V Z J regravados no ElevenLabs; 1.4.11: ícone novo sem moldura, imagem de destaque e capturas novas, código de acesso para a revisão da Play, barra da fase numa linha só em celulares de 360 px, cartão da escola escondido sem a nuvem).
   - **v1.4.0** integrada ao `main` em 20/11/2026 (PR #11). **v1.4.1** no PR #12 (ramo `silabas-e-vozes`), aguardando integração; compilações Android e iOS aprovadas.
   - **v1.4.1 (som):** palavra silabada (`ferramentas/silabado.py`, `ferramentas/pronuncia_palavras.json`, tipo de áudio `silabado` + recortes `silpal_<palavra>_<n>`; `S.sp`/`S.sb` no motor); Junta-Junta toca a palavra silabada; consoantes contínuas recortadas de fala natural (`ferramentas/consoantes.py`); frases das histórias faladas inteiras no Azure com tempos estimados. Revisão das pronúncias em `docs/pronuncia_silabada.md`.
