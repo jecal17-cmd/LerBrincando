@@ -1,7 +1,7 @@
 /* Ler Brincando — data.js (GERADO por ferramentas/construir_dados.js — edite a fonte e rode o script)
    Banco de palavras, fases, histórias, elogios, falas e regras. Formato JSON para o gerar_audios.py ler. */
 window.DADOS = {
- "versao": "1.5.3",
+ "versao": "1.5.4",
  "mundos": [
   {
    "id": 1,
@@ -3229,6 +3229,7 @@ window.DADOS = {
   "Personagens, histórias e textos: originais, criados para este jogo."
  ],
  "changelog": [
+  "1.5.4 — O app volta a aparecer na Play para aparelhos sem microfone (alguns tablets): o microfone é opcional, e sem ele o jogo segue normalmente, só sem gravar.",
   "1.5.3 — Microfone no app Android: o Microfone Mágico e o teste de fluência agora gravam no celular (só depois que um adulto autoriza; a gravação fica no aparelho). Na palavra silabada, a sílaba forte antes de M, N ou NH sai pelo nariz, como dentro da palavra: CAS-TÃ-NHA, BA-NÃ-NA, CÃ-MA.",
   "1.5.2 — Sons mais naturais: P, B, T, D, C e G soam só a consoante (não mais PA-PE-PI-PO-PU). No Eu mostro, as dicas usam o som de verdade no lugar da letra esticada (o E não sai mais como I). Nada de voz esticada quando a Lili fala devagar. Na palavra silabada, o E e o O do fim ficam como se escrevem (GA-TO = ga-tô, LEI-TE = lei-tê).",
   "1.5.1 — Revisão do conteúdo: o E e o O das lições de vogais com som fechado, como se fala no Brasil. Figuras parecidas não aparecem mais juntas na mesma tela. Figuras novas para FILA, LIMÃO, BANDEIRA e CALÇA. Elogios e medalhas que servem para meninos e meninas. Par P/B sem PAU e BAÚ, que não soam como par.",
@@ -3669,5 +3670,5 @@ window.DADOS = {
   "H": 79,
   "X_VARIOS": 79
  },
- "geradoEm": "2026-12-13T11:38:54.864Z"
+ "geradoEm": "2026-12-17T21:05:16.515Z"
 };

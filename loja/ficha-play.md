@@ -77,7 +77,7 @@ SEGURO E SEM DISTRAÇÕES
 sexo, linguagem imprópria, drogas, jogos de azar, interação entre usuários e compartilhamento de localização; **sim** para compras digitais (versão completa).
 Resultado esperado: **Livre**.
 
-**Permissões**: `INTERNET` (imagem de reserva, turma e estatísticas opcionais) e `com.android.vending.BILLING` (compra da versão completa, adicionada pela biblioteca da Play). `RECORD_AUDIO` (microfone, só no Microfone Mágico e no teste de fluência, depois que um adulto autoriza em Configurações; a gravação fica no aparelho e não é enviada). Não pede câmera, contatos nem localização.
+**Permissões**: `INTERNET` (imagem de reserva, turma e estatísticas opcionais) e `com.android.vending.BILLING` (compra da versão completa, adicionada pela biblioteca da Play). `RECORD_AUDIO` (microfone, só no Microfone Mágico e no teste de fluência, depois que um adulto autoriza em Configurações; a gravação fica no aparelho e não é enviada; desde a v1.5.4 o microfone é opcional, para o app não sumir da Play em aparelhos sem microfone). Não pede câmera, contatos nem localização.
 
 ## Notas da versão (até 500)
 
